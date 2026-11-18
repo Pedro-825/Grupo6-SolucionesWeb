@@ -1,0 +1,113 @@
+================================================================================
+ MantenIA - EJECUCION RAPIDA (lo esencial)
+================================================================================
+
+DATOS DE CONEXION
+  Base de datos : bdbmantenia
+  Host/Puerto   : localhost:3306
+  Usuario       : root
+  Contraseña    : 123456789
+
+CUENTAS DE PRUEBA (login)
+  ADMIN    patricia.uceda@mantenia.pe   Admin123*
+  ADMIN    carlos.ramirez@mantenia.pe   Super123*
+  TECNICO  luis.mora@mantenia.pe        Tecnico123*
+  TECNICO  ana.torres@mantenia.pe       Tecnico123*
+  TECNICO  jorge.salas@mantenia.pe      Tecnico123*
+
+REQUISITOS
+  - Java 21
+  - Node.js 20.19+ (o 22.12+)
+  - MySQL 8 + MySQL Workbench
+
+--------------------------------------------------------------------------------
+ PASO 1 - CREAR LA BASE DE DATOS (una sola vez)
+--------------------------------------------------------------------------------
+Abre MySQL Workbench, conéctate a localhost:3306 (root / 123456789),
+abre BDS.txt y ejecuta SOLO una parte:
+  - PARTE 1  -> version SIMPLE
+  - PARTE 2  -> version COMPLEJA (borra y recrea las tablas)
+
+--------------------------------------------------------------------------------
+ PASO 2 - VERIFICAR CONTRASEÑA DEL BACKEND
+--------------------------------------------------------------------------------
+Si tu MySQL usa otra contraseña, edita backend\src\main\resources\application.properties:
+
+  spring.datasource.password=123456789
+
+--------------------------------------------------------------------------------
+ PASO 3 - EJECUTAR BACKEND
+--------------------------------------------------------------------------------
+  cd backend
+  .\mvnw.cmd spring-boot:run
+
+Listo cuando veas: "Tomcat started on port 8080".
+API en: http://localhost:8080/api
+(login de prueba: http://localhost:8080/api/auth/login)
+
+--------------------------------------------------------------------------------
+ PASO 4 - EJECUTAR FRONTEND (otra terminal)
+--------------------------------------------------------------------------------
+  cd frontend
+  npm ci
+  npm start
+
+Abrir en el navegador: http://localhost:4200
+
+--------------------------------------------------------------------------------
+ ORDEN DE ARRANQUE
+--------------------------------------------------------------------------------
+MySQL -> backend -> frontend -> navegador
+
+--------------------------------------------------------------------------------
+ ERRORES COMUNES
+--------------------------------------------------------------------------------
+- "Port 8080/4200 already in use":
+    netstat -ano | findstr :8080
+    taskkill /PID <PID> /F
+- "Access denied for user root": la contraseña de application.properties
+  no coincide con MySQL. Corrígela.
+- "Unknown database bdbmantenia": no ejecutaste BDS.txt (PARTE 1 o 2).
+- CORS en el navegador: frontend debe correr en http://localhost:4200.
+- 401 al entrar: sesión expirada -> cierra y vuelve a iniciar sesión.
+- "mvnw no se reconoce": usa  .\mvnw.cmd  (con .\ ) o  Unblock-File .\mvnw.cmd
+
+--------------------------------------------------------------------------------
+ SIN PERMISOS DE ADMINISTRADOR (universidad)
+--------------------------------------------------------------------------------
+- Java 21 portable: descargar ZIP de Adoptium, extraer y agregar JAVA_HOME/PATH
+  del usuario.
+- Node portable: ZIP, extraer y agregar al PATH del usuario.
+- NPM:
+    npm config set prefix "$env:APPDATA\npm"
+    npm config set cache "$env:LOCALAPPDATA\npm-cache"
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+- No instales Angular CLI global: usa npm ci + npm start.
+
+--------------------------------------------------------------------------------
+ COMPILAR PARA ENTREGAR
+--------------------------------------------------------------------------------
+Backend (.war):
+  cd backend
+  .\mvnw.cmd clean package -DskipTests
+  -> target\mantenia.war  (copiar a Tomcat 10 webapps\mantenia.war)
+
+Frontend (producción):
+  cd frontend
+  npm run build -- --configuration production
+  -> dist\frontend\browser
+
+--------------------------------------------------------------------------------
+ SUBIR A GITHUB
+--------------------------------------------------------------------------------
+  cd SolucionesWeb
+  git init
+  git add .
+  git commit -m "MantenIA - version simple"
+  git branch -M main
+  git remote add origin https://github.com/<usuario>/SolucionesWeb.git
+  git push -u origin main
+
+No subas: backend\target, frontend\node_modules, frontend\dist (ya están en .gitignore).
+
+================================================================================

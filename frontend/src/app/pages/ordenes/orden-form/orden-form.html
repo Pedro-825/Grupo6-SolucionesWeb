@@ -1,0 +1,74 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>{{ esEdicion ? 'Editar orden' : 'Nueva orden de trabajo' }}</h1>
+    <p class="subtitulo">Registra el mantenimiento a realizar</p>
+  </div>
+  <button class="btn btn-secundario" routerLink="/ordenes">
+    <app-icon name="arrowLeft" [tamanio]="16"></app-icon> Volver
+  </button>
+</div>
+
+<div class="card formulario">
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="grid-form">
+      <div class="form-grupo">
+        <label for="equipo">Equipo *</label>
+        <select id="equipo" class="campo" formControlName="idEquipo" [class.invalido]="campoInvalido('idEquipo')">
+          <option [ngValue]="null">Seleccionar...</option>
+          @for (e of equipos(); track e.idEquipo) {
+            <option [ngValue]="e.idEquipo">{{ e.codigo }} - {{ e.nombre }}</option>
+          }
+        </select>
+        @if (campoInvalido('idEquipo')) { <span class="error-campo">Selecciona un equipo.</span> }
+      </div>
+      <div class="form-grupo">
+        <label for="tipo">Tipo *</label>
+        <select id="tipo" class="campo" formControlName="tipo">
+          @for (t of tipos; track t) {
+            <option [value]="t">{{ t === 'PREVENTIVO' ? 'Preventivo' : 'Correctivo' }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-grupo">
+        <label for="prioridad">Prioridad *</label>
+        <select id="prioridad" class="campo" formControlName="prioridad">
+          @for (p of prioridades; track p) {
+            <option [value]="p">{{ p === 'ALTA' ? 'Alta' : p === 'MEDIA' ? 'Media' : 'Baja' }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-grupo">
+        <label for="tecnico">Técnico asignado</label>
+        <select id="tecnico" class="campo" formControlName="idTecnico">
+          <option [ngValue]="null">Sin asignar</option>
+          @for (t of tecnicos(); track t.idUsuario) {
+            <option [ngValue]="t.idUsuario">{{ t.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-grupo form-ancho">
+        <label for="descripcion">Descripción *</label>
+        <textarea id="descripcion" class="campo" formControlName="descripcion"
+                  placeholder="Describe el problema o la tarea de mantenimiento..."
+                  [class.invalido]="campoInvalido('descripcion')"></textarea>
+        @if (campoInvalido('descripcion')) { <span class="error-campo">La descripción es obligatoria.</span> }
+      </div>
+      <div class="form-grupo">
+        <label for="fecha">Fecha programada</label>
+        <input id="fecha" type="date" class="campo" formControlName="fechaProgramada">
+      </div>
+      <div class="form-grupo">
+        <label for="obs">Observación</label>
+        <input id="obs" class="campo" formControlName="observacion" placeholder="Notas adicionales...">
+      </div>
+    </div>
+
+    <div class="form-acciones">
+      <button type="button" class="btn btn-secundario" routerLink="/ordenes">Cancelar</button>
+      <button type="submit" class="btn btn-primario" [disabled]="cargando()">
+        @if (cargando()) { <span class="spinner"></span> }
+        Guardar
+      </button>
+    </div>
+  </form>
+</div>

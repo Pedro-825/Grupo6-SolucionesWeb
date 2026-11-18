@@ -1,0 +1,84 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>{{ esEdicion ? 'Editar equipo' : 'Nuevo equipo' }}</h1>
+    <p class="subtitulo">Completa la información del equipo</p>
+  </div>
+  <button class="btn btn-secundario" routerLink="/equipos">
+    <app-icon name="arrowLeft" [tamanio]="16"></app-icon> Volver
+  </button>
+</div>
+
+<div class="card formulario">
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="grid-form">
+      <div class="form-grupo">
+        <label for="codigo">Código *</label>
+        <input id="codigo" class="campo" formControlName="codigo" placeholder="EQ-001"
+               [class.invalido]="campoInvalido('codigo')">
+        @if (campoInvalido('codigo')) { <span class="error-campo">El código es obligatorio.</span> }
+      </div>
+      <div class="form-grupo">
+        <label for="nombre">Nombre *</label>
+        <input id="nombre" class="campo" formControlName="nombre" placeholder="Aire acondicionado split"
+               [class.invalido]="campoInvalido('nombre')">
+        @if (campoInvalido('nombre')) { <span class="error-campo">El nombre es obligatorio.</span> }
+      </div>
+      <div class="form-grupo">
+        <label for="marca">Marca</label>
+        <input id="marca" class="campo" formControlName="marca" placeholder="LG">
+      </div>
+      <div class="form-grupo">
+        <label for="modelo">Modelo</label>
+        <input id="modelo" class="campo" formControlName="modelo" placeholder="Dual Inverter 24K">
+      </div>
+      <div class="form-grupo">
+        <label for="serie">Serie</label>
+        <input id="serie" class="campo" formControlName="serie" placeholder="LG-AC-001">
+      </div>
+      <div class="form-grupo">
+        <label for="estado">Estado *</label>
+        <select id="estado" class="campo" formControlName="estado">
+          @for (e of estados; track e) {
+            <option [value]="e">{{ e === 'OPERATIVO' ? 'Operativo' : e === 'EN_MANTENIMIENTO' ? 'En mantenimiento' : 'Fuera de servicio' }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-grupo">
+        <label for="tipo">Tipo de equipo *</label>
+        <select id="tipo" class="campo" formControlName="idTipoEquipo" [class.invalido]="campoInvalido('idTipoEquipo')">
+          <option [ngValue]="null">Seleccionar...</option>
+          @for (t of tipos(); track t.idTipoEquipo) {
+            <option [ngValue]="t.idTipoEquipo">{{ t.nombre }}</option>
+          }
+        </select>
+        @if (campoInvalido('idTipoEquipo')) { <span class="error-campo">Selecciona un tipo.</span> }
+      </div>
+      <div class="form-grupo">
+        <label for="ubicacion">Ubicación *</label>
+        <select id="ubicacion" class="campo" formControlName="idUbicacion" [class.invalido]="campoInvalido('idUbicacion')">
+          <option [ngValue]="null">Seleccionar...</option>
+          @for (u of ubicaciones(); track u.idUbicacion) {
+            <option [ngValue]="u.idUbicacion">{{ u.nombre }} - {{ u.sede }}</option>
+          }
+        </select>
+        @if (campoInvalido('idUbicacion')) { <span class="error-campo">Selecciona una ubicación.</span> }
+      </div>
+      <div class="form-grupo">
+        <label for="fechaAdq">Fecha de adquisición</label>
+        <input id="fechaAdq" type="date" class="campo" formControlName="fechaAdquisicion">
+      </div>
+      <div class="form-grupo">
+        <label for="fechaUlt">Último mantenimiento</label>
+        <input id="fechaUlt" type="date" class="campo" formControlName="fechaUltimoMantenimiento">
+      </div>
+    </div>
+
+    <div class="form-acciones">
+      <button type="button" class="btn btn-secundario" routerLink="/equipos">Cancelar</button>
+      <button type="submit" class="btn btn-primario" [disabled]="cargando()">
+        @if (cargando()) { <span class="spinner"></span> }
+        Guardar
+      </button>
+    </div>
+  </form>
+</div>

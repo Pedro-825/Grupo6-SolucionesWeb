@@ -1,0 +1,104 @@
+<div class="pagina-cabecera">
+  <div class="fila">
+    <button class="btn-icono" (click)="router.navigate(['/ordenes'])" aria-label="Volver">
+      <app-icon name="arrowLeft" [tamanio]="16"></app-icon>
+    </button>
+    <div>
+      <h1>{{ orden()?.codigo ?? 'Detalle de la orden' }}</h1>
+      <p class="subtitulo">{{ orden()?.equipoNombre }}</p>
+    </div>
+  </div>
+  <div class="acciones">
+    @if (auth.esAdmin() && orden()?.estado === 'PENDIENTE') {
+      <button class="btn btn-secundario" [routerLink]="['/ordenes', orden()?.idOrdenTrabajo, 'editar']">
+        <app-icon name="edit" [tamanio]="16"></app-icon> Editar
+      </button>
+      <button class="btn btn-peligro" (click)="dialogEliminar = true">
+        <app-icon name="trash" [tamanio]="16"></app-icon> Eliminar
+      </button>
+    }
+    @if (orden()?.estado === 'PENDIENTE' && puedeOperar()) {
+      <button class="btn btn-primario" (click)="iniciar()" [disabled]="accionCargando()">
+        <app-icon name="play" [tamanio]="16"></app-icon> Iniciar
+      </button>
+    }
+    @if (orden()?.estado === 'EN_PROCESO' && puedeOperar()) {
+      <button class="btn btn-primario" (click)="abrirCerrar()">
+        <app-icon name="check" [tamanio]="16"></app-icon> Cerrar orden
+      </button>
+    }
+  </div>
+</div>
+
+@if (cargando()) {
+  <div class="estado-carga"><span class="spinner oscuro"></span> Cargando...</div>
+} @else if (orden(); as o) {
+  <div class="detalle-grid">
+    <div class="card">
+      <h3 class="card-titulo">Información</h3>
+      <dl class="detalle-lista">
+        <div><dt>Equipo</dt><dd>{{ o.equipoCodigo }} - {{ o.equipoNombre }}</dd></div>
+        <div><dt>Tipo</dt><dd><app-badge-estado [estado]="o.tipo"></app-badge-estado></dd></div>
+        <div><dt>Prioridad</dt><dd><app-badge-estado [estado]="o.prioridad"></app-badge-estado></dd></div>
+        <div><dt>Estado</dt><dd><app-badge-estado [estado]="o.estado"></app-badge-estado></dd></div>
+        <div><dt>Técnico</dt><dd>{{ o.tecnicoNombre || 'Sin asignar' }}</dd></div>
+        <div><dt>Creada</dt><dd>{{ o.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+        <div><dt>Programada</dt><dd>{{ (o.fechaProgramada | date:'dd/MM/yyyy') || '—' }}</dd></div>
+        <div><dt>Cierre</dt><dd>{{ (o.fechaCierre | date:'dd/MM/yyyy HH:mm') || '—' }}</dd></div>
+        <div><dt>Costo</dt><dd class="fw-600">S/ {{ o.costo | number:'1.2-2' }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="col-derecha">
+      <div class="card">
+        <h3 class="card-titulo">Avance</h3>
+        <div class="timeline">
+          @for (paso of ['PENDIENTE', 'EN_PROCESO', 'CERRADA']; track paso; let i = $index) {
+            <div [class]="'paso ' + pasoActivo(i)">
+              <div class="paso-circulo">
+                @if (pasoActivo(i) === 'completado') {
+                  <app-icon name="check" [tamanio]="14"></app-icon>
+                } @else {
+                  {{ i + 1 }}
+                }
+              </div>
+              <span class="paso-etiqueta">{{ paso === 'PENDIENTE' ? 'Pendiente' : paso === 'EN_PROCESO' ? 'En proceso' : 'Cerrada' }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-titulo">Descripción</h3>
+        <p class="descripcion">{{ o.descripcion }}</p>
+        @if (o.observacion) {
+          <p class="texto-suave"><strong>Observación:</strong> {{ o.observacion }}</p>
+        }
+        @if (o.estado === 'CERRADA') {
+          <div class="resultado">
+            <p><strong>Diagnóstico:</strong> {{ o.diagnostico }}</p>
+            <p><strong>Solución:</strong> {{ o.solucion }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<app-cerrar-orden-dialog
+  [abierto]="dialogCerrar"
+  [cargando]="accionCargando()"
+  (cerrar)="confirmarCerrar($event)"
+  (cancelar)="dialogCerrar = false">
+</app-cerrar-orden-dialog>
+
+<app-confirm-dialog
+  [abierto]="dialogEliminar"
+  titulo="Eliminar orden"
+  [mensaje]="'¿Seguro que deseas eliminar la orden ' + (orden()?.codigo ?? '') + '?'"
+  textoConfirmar="Eliminar"
+  [peligroso]="true"
+  [cargando]="accionCargando()"
+  (confirmar)="confirmarEliminar()"
+  (cancelar)="dialogEliminar = false">
+</app-confirm-dialog>

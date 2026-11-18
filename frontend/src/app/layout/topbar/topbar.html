@@ -1,0 +1,18 @@
+<header class="topbar">
+  <button class="btn-menu" (click)="abrirMenu.emit()" aria-label="Abrir menú">
+    <app-icon name="menu" [tamanio]="20"></app-icon>
+  </button>
+
+  <h1 class="titulo">{{ titulo }}</h1>
+
+  <div class="espaciador"></div>
+
+  <button class="btn-icono" (click)="alternarTema()" [attr.aria-label]="oscuro ? 'Tema claro' : 'Tema oscuro'">
+    <app-icon [name]="oscuro ? 'sol' : 'luna'" [tamanio]="18"></app-icon>
+  </button>
+
+  <div class="chip-usuario">
+    <span class="chip-avatar">{{ (auth.usuarioActual()?.nombre ?? '').charAt(0) }}</span>
+    <span class="chip-nombre">{{ auth.usuarioActual()?.nombre }}</span>
+  </div>
+</header>

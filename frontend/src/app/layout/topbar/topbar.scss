@@ -1,0 +1,59 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 24px;
+  height: 64px;
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
+  position: sticky;
+  top: 0;
+  z-index: 990;
+}
+
+.titulo {
+  font-size: 17px;
+}
+
+.btn-menu {
+  display: none;
+  border: none;
+  background: transparent;
+  color: var(--color-texto);
+  cursor: pointer;
+  padding: 6px;
+}
+
+.chip-usuario {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chip-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-primario);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+}
+.chip-nombre {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+@media (max-width: 992px) {
+  .btn-menu {
+    display: inline-flex;
+  }
+}
+@media (max-width: 640px) {
+  .chip-nombre {
+    display: none;
+  }
+}

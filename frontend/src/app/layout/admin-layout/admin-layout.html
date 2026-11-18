@@ -1,0 +1,12 @@
+<app-sidebar [abierto]="menuAbierto()" (cerrar)="cerrarMenu()"></app-sidebar>
+
+<div class="contenido">
+  <app-topbar (abrirMenu)="abrirMenu()"></app-topbar>
+  <main class="pagina">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+@if (menuAbierto()) {
+  <div class="overlay-movil" (click)="cerrarMenu()"></div>
+}

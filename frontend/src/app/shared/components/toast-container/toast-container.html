@@ -1,0 +1,19 @@
+<div class="toast-contenedor">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div [class]="'toast toast-' + toast.tipo" role="status">
+      <span class="toast-icono">
+        @if (toast.tipo === 'exito') {
+          <app-icon name="check" [tamanio]="16"></app-icon>
+        } @else if (toast.tipo === 'error') {
+          <app-icon name="alert" [tamanio]="16"></app-icon>
+        } @else {
+          <app-icon name="alert" [tamanio]="16"></app-icon>
+        }
+      </span>
+      <span class="toast-mensaje">{{ toast.mensaje }}</span>
+      <button class="toast-cerrar" (click)="toastService.quitar(toast.id)" aria-label="Cerrar">
+        <app-icon name="close" [tamanio]="14"></app-icon>
+      </button>
+    </div>
+  }
+</div>

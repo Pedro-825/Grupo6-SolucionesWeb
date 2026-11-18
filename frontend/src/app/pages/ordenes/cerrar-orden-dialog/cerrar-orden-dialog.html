@@ -1,0 +1,43 @@
+@if (abierto) {
+  <div class="overlay" (click)="cancelar.emit()">
+    <div class="dialogo" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="dialogo-cabecera">
+        <h3>Cerrar orden de trabajo</h3>
+        <button class="btn-icono" (click)="cancelar.emit()" aria-label="Cerrar">
+          <app-icon name="close" [tamanio]="16"></app-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="confirmar()" novalidate>
+        <div class="form-grupo">
+          <label for="diag">Diagnóstico *</label>
+          <textarea id="diag" class="campo" formControlName="diagnostico"
+                    placeholder="¿Cuál fue el problema encontrado?"
+                    [class.invalido]="campoInvalido('diagnostico')"></textarea>
+          @if (campoInvalido('diagnostico')) { <span class="error-campo">El diagnóstico es obligatorio.</span> }
+        </div>
+        <div class="form-grupo">
+          <label for="sol">Solución *</label>
+          <textarea id="sol" class="campo" formControlName="solucion"
+                    placeholder="¿Qué trabajo se realizó?"
+                    [class.invalido]="campoInvalido('solucion')"></textarea>
+          @if (campoInvalido('solucion')) { <span class="error-campo">La solución es obligatoria.</span> }
+        </div>
+        <div class="form-grupo">
+          <label for="costo">Costo de mano de obra (S/) *</label>
+          <input id="costo" type="number" step="0.01" min="0" class="campo"
+                 formControlName="costoManoObra" [class.invalido]="campoInvalido('costoManoObra')">
+          @if (campoInvalido('costoManoObra')) { <span class="error-campo">Ingresa un costo válido.</span> }
+        </div>
+
+        <div class="dialogo-acciones">
+          <button type="button" class="btn btn-secundario" (click)="cancelar.emit()" [disabled]="cargando">Cancelar</button>
+          <button type="submit" class="btn btn-primario" [disabled]="cargando">
+            @if (cargando) { <span class="spinner"></span> }
+            Cerrar orden
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

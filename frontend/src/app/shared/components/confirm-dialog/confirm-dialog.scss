@@ -1,0 +1,51 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9000;
+  padding: 16px;
+}
+
+.dialogo {
+  background: var(--color-superficie);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-md);
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.dialogo-icono {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(79, 70, 229, 0.12);
+  color: var(--color-primario);
+}
+.dialogo-icono.peligroso {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--color-peligro);
+}
+
+.dialogo-titulo {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+.dialogo-mensaje {
+  color: var(--color-texto-suave);
+  font-size: 13.5px;
+  margin: 0 0 20px;
+}
+.dialogo-acciones {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}

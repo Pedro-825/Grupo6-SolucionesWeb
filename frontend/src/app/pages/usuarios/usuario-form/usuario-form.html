@@ -1,0 +1,63 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>{{ esEdicion ? 'Editar usuario' : 'Nuevo usuario' }}</h1>
+    <p class="subtitulo">Datos del administrador o técnico</p>
+  </div>
+  <button class="btn btn-secundario" routerLink="/usuarios">
+    <app-icon name="arrowLeft" [tamanio]="16"></app-icon> Volver
+  </button>
+</div>
+
+<div class="card formulario">
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="grid-form">
+      <div class="form-grupo">
+        <label for="codigo">Código UPN *</label>
+        <input id="codigo" class="campo" formControlName="codigoUpn" placeholder="N00001"
+               [class.invalido]="campoInvalido('codigoUpn')">
+        @if (campoInvalido('codigoUpn')) { <span class="error-campo">El código es obligatorio.</span> }
+      </div>
+      <div class="form-grupo">
+        <label for="nombre">Nombre *</label>
+        <input id="nombre" class="campo" formControlName="nombre" placeholder="Luis Mora"
+               [class.invalido]="campoInvalido('nombre')">
+        @if (campoInvalido('nombre')) { <span class="error-campo">El nombre es obligatorio.</span> }
+      </div>
+      <div class="form-grupo">
+        <label for="correo">Correo *</label>
+        <input id="correo" type="email" class="campo" formControlName="correo" placeholder="luis.mora@mantenia.pe"
+               [class.invalido]="campoInvalido('correo')">
+        @if (campoInvalido('correo')) { <span class="error-campo">Ingresa un correo válido.</span> }
+      </div>
+      <div class="form-grupo">
+        <label for="password">{{ esEdicion ? 'Nueva contraseña (opcional)' : 'Contraseña *' }}</label>
+        <input id="password" type="password" class="campo" formControlName="password"
+               placeholder="{{ esEdicion ? 'Dejar vacío para no cambiar' : 'Contraseña' }}">
+      </div>
+      <div class="form-grupo">
+        <label for="rol">Rol *</label>
+        <select id="rol" class="campo" formControlName="rol">
+          @for (r of roles; track r) {
+            <option [value]="r">{{ r === 'ADMIN' ? 'Administrador' : 'Técnico' }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-grupo">
+        <label for="estado">Estado *</label>
+        <select id="estado" class="campo" formControlName="estado">
+          @for (e of estados; track e) {
+            <option [value]="e">{{ e === 'ACTIVO' ? 'Activo' : 'Inactivo' }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="form-acciones">
+      <button type="button" class="btn btn-secundario" routerLink="/usuarios">Cancelar</button>
+      <button type="submit" class="btn btn-primario" [disabled]="cargando()">
+        @if (cargando()) { <span class="spinner"></span> }
+        Guardar
+      </button>
+    </div>
+  </form>
+</div>

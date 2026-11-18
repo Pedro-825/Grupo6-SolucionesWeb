@@ -1,0 +1,92 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>Equipos</h1>
+    <p class="subtitulo">Catálogo de equipos y activos de la institución</p>
+  </div>
+  @if (auth.esAdmin()) {
+    <button class="btn btn-primario" routerLink="/equipos/nuevo">
+      <app-icon name="plus" [tamanio]="16"></app-icon> Nuevo equipo
+    </button>
+  }
+</div>
+
+<div class="filtros">
+  <div class="buscador">
+    <app-icon name="search" [tamanio]="16"></app-icon>
+    <input class="campo" [value]="texto" placeholder="Buscar por código, nombre o marca..."
+           (input)="filtrarTexto($any($event.target).value)">
+  </div>
+  <select class="campo" [value]="estado" (change)="estado = $any($event.target).value; filtrar()">
+    <option value="">Todos los estados</option>
+    @for (e of estados; track e) {
+      <option [value]="e">{{ e === 'OPERATIVO' ? 'Operativo' : e === 'EN_MANTENIMIENTO' ? 'En mantenimiento' : 'Fuera de servicio' }}</option>
+    }
+  </select>
+  <select class="campo" [value]="idTipo" (change)="idTipo = $any($event.target).value; filtrar()">
+    <option value="">Todos los tipos</option>
+    @for (t of tipos(); track t.idTipoEquipo) {
+      <option [value]="t.idTipoEquipo">{{ t.nombre }}</option>
+    }
+  </select>
+  <button class="btn btn-secundario" (click)="limpiar()">Limpiar</button>
+</div>
+
+<div class="card">
+  @if (cargando()) {
+    <div class="estado-carga"><span class="spinner oscuro"></span> Cargando equipos...</div>
+  } @else if (equipos().length === 0) {
+    <app-empty-state icono="equipos" titulo="Sin equipos" descripcion="No se encontraron equipos con los filtros aplicados."></app-empty-state>
+  } @else {
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Tipo</th>
+            <th>Ubicación</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (eq of equipos(); track eq.idEquipo) {
+            <tr>
+              <td class="fw-600">{{ eq.codigo }}</td>
+              <td>{{ eq.nombre }}</td>
+              <td class="texto-suave">{{ eq.tipoEquipo }}</td>
+              <td class="texto-suave">{{ eq.ubicacion }}</td>
+              <td><app-badge-estado [estado]="eq.estado"></app-badge-estado></td>
+              <td>
+                <div class="fila">
+                  <button class="btn-icono" (click)="router.navigate(['/equipos', eq.idEquipo])" aria-label="Ver detalle">
+                    <app-icon name="eye" [tamanio]="16"></app-icon>
+                  </button>
+                  @if (auth.esAdmin()) {
+                    <button class="btn-icono" (click)="router.navigate(['/equipos', eq.idEquipo, 'editar'])" aria-label="Editar">
+                      <app-icon name="edit" [tamanio]="16"></app-icon>
+                    </button>
+                    <button class="btn-icono peligro" (click)="pedirEliminar(eq)" aria-label="Eliminar">
+                      <app-icon name="trash" [tamanio]="16"></app-icon>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<app-confirm-dialog
+  [abierto]="dialogAbierto"
+  titulo="Eliminar equipo"
+  [mensaje]="'¿Seguro que deseas eliminar el equipo ' + (equipoAEliminar?.codigo ?? '') + '?'"
+  textoConfirmar="Eliminar"
+  [peligroso]="true"
+  [cargando]="eliminando"
+  (confirmar)="confirmarEliminar()"
+  (cancelar)="cancelarEliminar()">
+</app-confirm-dialog>

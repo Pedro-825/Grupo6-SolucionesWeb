@@ -1,0 +1,17 @@
+.not-found {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.not-found h1 {
+  font-size: 64px;
+  color: var(--color-primario);
+}
+.not-found p {
+  color: var(--color-texto-suave);
+  margin: 0 0 8px;
+}

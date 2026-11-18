@@ -1,0 +1,64 @@
+<div class="pagina-cabecera">
+  <div class="fila">
+    <button class="btn-icono" (click)="router.navigate(['/equipos'])" aria-label="Volver">
+      <app-icon name="arrowLeft" [tamanio]="16"></app-icon>
+    </button>
+    <div>
+      <h1>{{ equipo()?.nombre ?? 'Detalle del equipo' }}</h1>
+      <p class="subtitulo">{{ equipo()?.codigo }}</p>
+    </div>
+  </div>
+  @if (auth.esAdmin()) {
+    <button class="btn btn-secundario" [routerLink]="['/equipos', equipo()?.idEquipo, 'editar']">
+      <app-icon name="edit" [tamanio]="16"></app-icon> Editar
+    </button>
+  }
+</div>
+
+@if (cargando()) {
+  <div class="estado-carga"><span class="spinner oscuro"></span> Cargando...</div>
+} @else if (equipo(); as eq) {
+  <div class="detalle-grid">
+    <div class="card">
+      <h3 class="card-titulo">Información del equipo</h3>
+      <dl class="detalle-lista">
+        <div><dt>Código</dt><dd>{{ eq.codigo }}</dd></div>
+        <div><dt>Nombre</dt><dd>{{ eq.nombre }}</dd></div>
+        <div><dt>Marca</dt><dd>{{ eq.marca || '—' }}</dd></div>
+        <div><dt>Modelo</dt><dd>{{ eq.modelo || '—' }}</dd></div>
+        <div><dt>Serie</dt><dd>{{ eq.serie || '—' }}</dd></div>
+        <div><dt>Tipo</dt><dd>{{ eq.tipoEquipo }}</dd></div>
+        <div><dt>Ubicación</dt><dd>{{ eq.ubicacion }}</dd></div>
+        <div><dt>Adquisición</dt><dd>{{ (eq.fechaAdquisicion | date:'dd/MM/yyyy') || '—' }}</dd></div>
+        <div><dt>Último mantenimiento</dt><dd>{{ (eq.fechaUltimoMantenimiento | date:'dd/MM/yyyy') || '—' }}</dd></div>
+        <div><dt>Estado</dt><dd><app-badge-estado [estado]="eq.estado"></app-badge-estado></dd></div>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3 class="card-titulo">Historial de órdenes</h3>
+      @if (ordenes().length === 0) {
+        <p class="texto-suave">Este equipo no tiene órdenes de trabajo.</p>
+      } @else {
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr><th>Código</th><th>Tipo</th><th>Estado</th><th>Fecha</th><th>Costo</th></tr>
+            </thead>
+            <tbody>
+              @for (o of ordenes(); track o.idOrdenTrabajo) {
+                <tr (click)="router.navigate(['/ordenes', o.idOrdenTrabajo])" style="cursor:pointer">
+                  <td class="fw-600">{{ o.codigo }}</td>
+                  <td>{{ o.tipo }}</td>
+                  <td><app-badge-estado [estado]="o.estado"></app-badge-estado></td>
+                  <td class="texto-suave">{{ o.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+                  <td>S/ {{ o.costo | number:'1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+}

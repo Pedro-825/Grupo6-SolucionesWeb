@@ -1,0 +1,589 @@
+-- ============================================================================
+--  MantenIA - BASE DE DATOS (MySQL 8.x / MySQL Workbench)
+--  Curso: Soluciones Web y Aplicaciones Distribuidas (SIST1402A) - UPN
+-- ============================================================================
+--  CONTENIDO
+--    PARTE 1: VERSION BASE (SIMPLE)   -> 5 tablas
+--    PARTE 2: VERSION COMPLEJA        -> 8 tablas (reemplaza por completo la base)
+--    PARTE 3: CONSULTAS DE VERIFICACION
+-- ----------------------------------------------------------------------------
+--  COMO USARLO
+--    1. Abre MySQL Workbench y conectate a localhost:3306 con el usuario root.
+--    2. Para la version simple: copia y ejecuta SOLO la PARTE 1.
+--    3. Para la version compleja: copia y ejecuta SOLO la PARTE 2.
+--       (La PARTE 2 borra las tablas de la version simple sin generar error,
+--        aunque no existan, y vuelve a crearlas con los datos de prueba.)
+--    4. Ejecuta la PARTE 3 para comprobar que todo se inserto.
+-- ----------------------------------------------------------------------------
+--  CREDENCIALES DE PRUEBA (las dos versiones)
+--    ADMIN       patricia.uceda@mantenia.pe   Admin123*
+--    ADMIN (*)   carlos.ramirez@mantenia.pe   Super123*
+--    TECNICO     luis.mora@mantenia.pe        Tecnico123*
+--    TECNICO     ana.torres@mantenia.pe       Tecnico123*
+--    TECNICO     jorge.salas@mantenia.pe      Tecnico123*
+--    (*) En la version compleja, Carlos Ramirez pasa a ser SUPERVISOR.
+--    rosa.flores@mantenia.pe esta INACTIVO: sirve para probar el rechazo de login.
+--
+--  NOTA: las contrasenas estan guardadas con BCrypt. No las cambies a texto plano.
+-- ============================================================================
+
+
+
+-- ############################################################################
+-- PARTE 1: VERSION BASE (SIMPLE)
+-- ############################################################################
+
+CREATE DATABASE IF NOT EXISTS bdbmantenia
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE bdbmantenia;
+
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS orden_trabajo;
+DROP TABLE IF EXISTS equipo;
+DROP TABLE IF EXISTS usuario;
+DROP TABLE IF EXISTS ubicacion;
+DROP TABLE IF EXISTS tipo_equipo;
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- ----------------------------------------------------------------------------
+-- 1. TIPO DE EQUIPO
+-- ----------------------------------------------------------------------------
+CREATE TABLE tipo_equipo (
+  id_tipo_equipo INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(80) NOT NULL,
+  descripcion VARCHAR(150) NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (id_tipo_equipo),
+  UNIQUE KEY uk_tipo_equipo_nombre (nombre)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 2. UBICACION
+-- ----------------------------------------------------------------------------
+CREATE TABLE ubicacion (
+  id_ubicacion INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(100) NOT NULL,
+  sede VARCHAR(80) NOT NULL,
+  piso VARCHAR(20) NOT NULL,
+  referencia VARCHAR(150) NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (id_ubicacion)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 3. USUARIO (ADMIN / TECNICO en la version simple)
+-- ----------------------------------------------------------------------------
+CREATE TABLE usuario (
+  id_usuario INT NOT NULL AUTO_INCREMENT,
+  codigo_upn VARCHAR(20) NOT NULL,
+  nombre VARCHAR(100) NOT NULL,
+  correo VARCHAR(120) NOT NULL,
+  password VARCHAR(100) NOT NULL,
+  rol VARCHAR(20) NOT NULL,
+  estado VARCHAR(15) NOT NULL DEFAULT 'ACTIVO',
+  PRIMARY KEY (id_usuario),
+  UNIQUE KEY uk_usuario_codigo (codigo_upn),
+  UNIQUE KEY uk_usuario_correo (correo)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 4. EQUIPO
+-- ----------------------------------------------------------------------------
+CREATE TABLE equipo (
+  id_equipo INT NOT NULL AUTO_INCREMENT,
+  codigo VARCHAR(20) NOT NULL,
+  nombre VARCHAR(100) NOT NULL,
+  marca VARCHAR(60) NULL,
+  modelo VARCHAR(60) NULL,
+  serie VARCHAR(60) NULL,
+  fecha_adquisicion DATE NULL,
+  fecha_ultimo_mantenimiento DATE NULL,
+  estado VARCHAR(25) NOT NULL DEFAULT 'OPERATIVO',
+  id_tipo_equipo INT NOT NULL,
+  id_ubicacion INT NOT NULL,
+  PRIMARY KEY (id_equipo),
+  UNIQUE KEY uk_equipo_codigo (codigo),
+  CONSTRAINT fk_equipo_tipo
+    FOREIGN KEY (id_tipo_equipo) REFERENCES tipo_equipo (id_tipo_equipo),
+  CONSTRAINT fk_equipo_ubicacion
+    FOREIGN KEY (id_ubicacion) REFERENCES ubicacion (id_ubicacion)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 5. ORDEN DE TRABAJO
+--    estado: PENDIENTE / EN_PROCESO / CERRADA
+--    tipo:   PREVENTIVO / CORRECTIVO
+--    prioridad: BAJA / MEDIA / ALTA
+-- ----------------------------------------------------------------------------
+CREATE TABLE orden_trabajo (
+  id_orden_trabajo INT NOT NULL AUTO_INCREMENT,
+  codigo VARCHAR(20) NOT NULL,
+  descripcion VARCHAR(250) NOT NULL,
+  tipo VARCHAR(15) NOT NULL,
+  estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
+  prioridad VARCHAR(10) NOT NULL DEFAULT 'MEDIA',
+  fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_programada DATE NULL,
+  fecha_cierre DATETIME NULL,
+  diagnostico VARCHAR(300) NULL,
+  solucion VARCHAR(300) NULL,
+  costo DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  observacion VARCHAR(300) NULL,
+  id_equipo INT NOT NULL,
+  id_tecnico INT NULL,
+  PRIMARY KEY (id_orden_trabajo),
+  UNIQUE KEY uk_orden_codigo (codigo),
+  CONSTRAINT fk_orden_equipo
+    FOREIGN KEY (id_equipo) REFERENCES equipo (id_equipo),
+  CONSTRAINT fk_orden_tecnico
+    FOREIGN KEY (id_tecnico) REFERENCES usuario (id_usuario)
+) ENGINE=InnoDB;
+
+-- ============================================================================
+-- DATOS DE PRUEBA - VERSION SIMPLE
+-- ============================================================================
+
+INSERT INTO tipo_equipo (nombre, descripcion) VALUES
+('Aire acondicionado', 'Equipos de climatizacion de ambientes'),
+('Generador electrico', 'Generadores y grupos electrogenos'),
+('Ascensor', 'Ascensores y montacargas'),
+('Servidor', 'Servidores fisicos y equipos de datacenter'),
+('Bomba de agua', 'Bombas y sistemas de bombeo'),
+('Proyector', 'Proyectores multimedia'),
+('UPS', 'Sistemas de alimentacion ininterrumpida');
+
+INSERT INTO ubicacion (nombre, sede, piso, referencia) VALUES
+('Laboratorio de Computo 101', 'Monterrico', '1', 'Pabellon A'),
+('Sala de Servidores', 'Monterrico', '3', 'Pabellon B'),
+('Auditorio Principal', 'Monterrico', '1', 'Pabellon C'),
+('Oficina de Administracion', 'Monterrico', '2', 'Pabellon A'),
+('Laboratorio de Redes 203', 'Monterrico', '2', 'Pabellon B'),
+('Cafeteria Central', 'Monterrico', '1', 'Pabellon D'),
+('Almacen General', 'San Isidro', '1', 'Sotano'),
+('Sala de Profesores', 'Monterrico', '4', 'Pabellon A');
+
+INSERT INTO usuario (codigo_upn, nombre, correo, password, rol, estado) VALUES
+('N00001', 'Patricia Uceda', 'patricia.uceda@mantenia.pe', '$2b$10$HF.sCF3vhMzsIDL/OTGv2.BwrWZaLT0bGeuTaj8f3GgevtprWAiAi', 'ADMIN', 'ACTIVO'),
+('N00002', 'Carlos Ramirez', 'carlos.ramirez@mantenia.pe', '$2b$10$.ypwZAhbPMue7PRPMre4aeqoh6FfFfukVYMi.ShszFUl9jUUOr0te', 'ADMIN', 'ACTIVO'),
+('N00003', 'Luis Mora', 'luis.mora@mantenia.pe', '$2b$10$jdKJTOgEcXtbXU17b16zdOYWl4zTM0J8iTSEDGzDtZBfDtIMOELvy', 'TECNICO', 'ACTIVO'),
+('N00004', 'Ana Torres', 'ana.torres@mantenia.pe', '$2b$10$7weNYeU0w41TAn8tnvjjTenDli4wGIeRbpoRyTCQJ55dwhS.3SMke', 'TECNICO', 'ACTIVO'),
+('N00005', 'Jorge Salas', 'jorge.salas@mantenia.pe', '$2b$10$/rQYcpRTn0wHeUdvG2r5LOswp58gcmHRtij/2HHUQtwl1L/fytXoe', 'TECNICO', 'ACTIVO'),
+('N00006', 'Rosa Flores', 'rosa.flores@mantenia.pe', '$2b$10$jdKJTOgEcXtbXU17b16zdOYWl4zTM0J8iTSEDGzDtZBfDtIMOELvy', 'TECNICO', 'INACTIVO');
+
+INSERT INTO equipo (codigo, nombre, marca, modelo, serie, fecha_adquisicion, fecha_ultimo_mantenimiento, estado, id_tipo_equipo, id_ubicacion) VALUES
+('EQ-001', 'Aire acondicionado split 1', 'LG', 'Dual Inverter 24K', 'LG-AC-001', '2022-03-15', DATE_SUB(CURDATE(), INTERVAL 30 DAY), 'OPERATIVO', 1, 1),
+('EQ-002', 'Aire acondicionado split 2', 'Samsung', 'WindFree 36K', 'SM-AC-002', '2021-08-10', DATE_SUB(CURDATE(), INTERVAL 60 DAY), 'OPERATIVO', 1, 2),
+('EQ-003', 'Generador diesel 150 kVA', 'Cummins', 'C150D5', 'CU-GEN-003', '2020-01-20', DATE_SUB(CURDATE(), INTERVAL 120 DAY), 'OPERATIVO', 2, 7),
+('EQ-004', 'Ascensor principal', 'Otis', 'GeN2', 'OT-ASC-004', '2018-05-05', DATE_SUB(CURDATE(), INTERVAL 10 DAY), 'EN_MANTENIMIENTO', 3, 1),
+('EQ-005', 'Servidor Dell PowerEdge', 'Dell', 'R750', 'DL-SRV-005', '2023-02-14', DATE_SUB(CURDATE(), INTERVAL 90 DAY), 'OPERATIVO', 4, 2),
+('EQ-006', 'Servidor de respaldo', 'HP', 'ProLiant DL380', 'HP-SRV-006', '2022-07-01', DATE_SUB(CURDATE(), INTERVAL 180 DAY), 'OPERATIVO', 4, 2),
+('EQ-007', 'Bomba de agua 1', 'Pedrollo', 'CPm 200', 'PD-BOM-007', '2021-11-11', DATE_SUB(CURDATE(), INTERVAL 60 DAY), 'OPERATIVO', 5, 7),
+('EQ-008', 'Bomba de agua 2', 'Pedrollo', 'CPm 200', 'PD-BOM-008', '2019-09-09', DATE_SUB(CURDATE(), INTERVAL 200 DAY), 'FUERA_DE_SERVICIO', 5, 7),
+('EQ-009', 'Proyector Auditorio', 'Epson', 'PowerLite L520U', 'EP-PRO-009', '2023-04-18', DATE_SUB(CURDATE(), INTERVAL 45 DAY), 'OPERATIVO', 6, 3),
+('EQ-010', 'Proyector Laboratorio de Redes', 'Epson', 'PowerLite E20', 'EP-PRO-010', '2022-06-22', DATE_SUB(CURDATE(), INTERVAL 120 DAY), 'OPERATIVO', 6, 5),
+('EQ-011', 'UPS Sala de Servidores', 'APC', 'Smart-UPS 10kVA', 'AP-UPS-011', '2021-03-30', DATE_SUB(CURDATE(), INTERVAL 365 DAY), 'OPERATIVO', 7, 2),
+('EQ-012', 'Aire acondicionado Lab Redes', 'LG', 'Dual Inverter 18K', 'LG-AC-012', '2023-09-01', DATE_SUB(CURDATE(), INTERVAL 90 DAY), 'OPERATIVO', 1, 5);
+
+INSERT INTO orden_trabajo (codigo, descripcion, tipo, estado, prioridad, fecha_creacion, fecha_programada, fecha_cierre, costo, observacion, id_equipo, id_tecnico) VALUES
+('OT-0001', 'Fuga de aceite en generador principal', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 120 DAY), DATE_SUB(CURDATE(), INTERVAL 118 DAY), DATE_SUB(NOW(), INTERVAL 117 DAY), 850.00, 'Se cambio aceite y filtro', 3, 3),
+('OT-0002', 'Mantenimiento preventivo trimestral de aire', 'PREVENTIVO', 'CERRADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 100 DAY), DATE_SUB(CURDATE(), INTERVAL 98 DAY), DATE_SUB(NOW(), INTERVAL 97 DAY), 250.00, 'Limpieza y recarga de gas', 1, 4),
+('OT-0003', 'Servidor con errores en disco', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 90 DAY), DATE_SUB(CURDATE(), INTERVAL 88 DAY), DATE_SUB(NOW(), INTERVAL 87 DAY), 780.00, 'Cambio de SSD y ampliacion de RAM', 5, 5),
+('OT-0004', 'Inspeccion mensual de ascensor', 'PREVENTIVO', 'CERRADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 75 DAY), DATE_SUB(CURDATE(), INTERVAL 73 DAY), DATE_SUB(NOW(), INTERVAL 72 DAY), 420.00, 'Lubricacion y ajuste de puertas', 4, 3),
+('OT-0005', 'Fuga en bomba de agua 1', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 60 DAY), DATE_SUB(CURDATE(), INTERVAL 58 DAY), DATE_SUB(NOW(), INTERVAL 57 DAY), 650.00, 'Cambio de sello mecanico y rodamientos', 7, 4),
+('OT-0006', 'Limpieza de proyector del auditorio', 'PREVENTIVO', 'CERRADA', 'BAJA', DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(CURDATE(), INTERVAL 43 DAY), DATE_SUB(NOW(), INTERVAL 42 DAY), 180.00, 'Limpieza de lente y calibracion', 9, 5),
+('OT-0007', 'Preventivo trimestral de aire de servidores', 'PREVENTIVO', 'CERRADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 30 DAY), DATE_SUB(CURDATE(), INTERVAL 28 DAY), DATE_SUB(NOW(), INTERVAL 27 DAY), 300.00, 'Limpieza de serpentin y filtros', 2, 3),
+('OT-0008', 'Aire de laboratorio no enfria', 'CORRECTIVO', 'EN_PROCESO', 'ALTA', DATE_SUB(NOW(), INTERVAL 6 DAY), DATE_SUB(CURDATE(), INTERVAL 2 DAY), NULL, 0.00, 'Tecnico revisando presion de gas', 12, 4),
+('OT-0009', 'Ascensor presenta ruido al cerrar puerta', 'CORRECTIVO', 'PENDIENTE', 'ALTA', DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, 0.00, 'Pendiente de asignacion', 4, NULL),
+('OT-0010', 'Preventivo semestral de servidor de respaldo', 'PREVENTIVO', 'PENDIENTE', 'MEDIA', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, 0.00, 'Coordinar ventana de mantenimiento', 6, 5),
+('OT-0011', 'Bomba de agua 2 no arranca', 'CORRECTIVO', 'PENDIENTE', 'ALTA', DATE_SUB(NOW(), INTERVAL 12 DAY), DATE_SUB(CURDATE(), INTERVAL 3 DAY), NULL, 0.00, 'Orden vencida: requiere atencion urgente', 8, 3),
+('OT-0012', 'Limpieza de proyector de laboratorio', 'PREVENTIVO', 'PENDIENTE', 'BAJA', DATE_SUB(NOW(), INTERVAL 4 DAY), DATE_ADD(CURDATE(), INTERVAL 10 DAY), NULL, 0.00, 'Sin urgencia', 10, 4),
+('OT-0013', 'Revision anual de UPS', 'PREVENTIVO', 'EN_PROCESO', 'MEDIA', DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY), NULL, 0.00, 'Prueba de baterias en curso', 11, 5),
+('OT-0014', 'Aire de laboratorio hace ruido', 'CORRECTIVO', 'PENDIENTE', 'MEDIA', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, 0.00, 'Reportado por docente', 1, NULL),
+('OT-0015', 'Preventivo semestral del generador', 'PREVENTIVO', 'CERRADA', 'BAJA', DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_SUB(CURDATE(), INTERVAL 8 DAY), DATE_SUB(NOW(), INTERVAL 7 DAY), 220.00, 'Cambio de aceite y filtro', 3, 4),
+('OT-0016', 'Preventivo trimestral de servidor principal', 'PREVENTIVO', 'PENDIENTE', 'MEDIA', DATE_SUB(NOW(), INTERVAL 15 DAY), DATE_SUB(CURDATE(), INTERVAL 5 DAY), NULL, 0.00, 'Orden vencida', 5, 3);
+
+SELECT 'Version simple cargada correctamente' AS resultado;
+SELECT COUNT(*) AS tipos_equipo FROM tipo_equipo;
+SELECT COUNT(*) AS ubicaciones FROM ubicacion;
+SELECT COUNT(*) AS usuarios FROM usuario;
+SELECT COUNT(*) AS equipos FROM equipo;
+SELECT COUNT(*) AS ordenes FROM orden_trabajo;
+
+
+
+-- ############################################################################
+-- PARTE 2: VERSION COMPLEJA (reemplaza la base anterior)
+-- ############################################################################
+
+CREATE DATABASE IF NOT EXISTS bdbmantenia
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE bdbmantenia;
+
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS orden_repuesto;
+DROP TABLE IF EXISTS orden_trabajo;
+DROP TABLE IF EXISTS plan_mantenimiento;
+DROP TABLE IF EXISTS repuesto;
+DROP TABLE IF EXISTS equipo;
+DROP TABLE IF EXISTS usuario;
+DROP TABLE IF EXISTS ubicacion;
+DROP TABLE IF EXISTS tipo_equipo;
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- ----------------------------------------------------------------------------
+-- 1. TIPO DE EQUIPO
+-- ----------------------------------------------------------------------------
+CREATE TABLE tipo_equipo (
+  id_tipo_equipo INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(80) NOT NULL,
+  descripcion VARCHAR(150) NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (id_tipo_equipo),
+  UNIQUE KEY uk_tipo_equipo_nombre (nombre)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 2. UBICACION
+-- ----------------------------------------------------------------------------
+CREATE TABLE ubicacion (
+  id_ubicacion INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(100) NOT NULL,
+  sede VARCHAR(80) NOT NULL,
+  piso VARCHAR(20) NOT NULL,
+  referencia VARCHAR(150) NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (id_ubicacion)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 3. USUARIO (ADMIN / SUPERVISOR / TECNICO)
+-- ----------------------------------------------------------------------------
+CREATE TABLE usuario (
+  id_usuario INT NOT NULL AUTO_INCREMENT,
+  codigo_upn VARCHAR(20) NOT NULL,
+  nombre VARCHAR(100) NOT NULL,
+  correo VARCHAR(120) NOT NULL,
+  password VARCHAR(100) NOT NULL,
+  telefono VARCHAR(15) NULL,
+  rol VARCHAR(20) NOT NULL,
+  estado VARCHAR(15) NOT NULL DEFAULT 'ACTIVO',
+  PRIMARY KEY (id_usuario),
+  UNIQUE KEY uk_usuario_codigo (codigo_upn),
+  UNIQUE KEY uk_usuario_correo (correo)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 4. EQUIPO
+-- ----------------------------------------------------------------------------
+CREATE TABLE equipo (
+  id_equipo INT NOT NULL AUTO_INCREMENT,
+  codigo VARCHAR(20) NOT NULL,
+  nombre VARCHAR(100) NOT NULL,
+  marca VARCHAR(60) NULL,
+  modelo VARCHAR(60) NULL,
+  serie VARCHAR(60) NULL,
+  fecha_adquisicion DATE NULL,
+  fecha_ultimo_mantenimiento DATE NULL,
+  fecha_proximo_mantenimiento DATE NULL,
+  criticidad VARCHAR(10) NOT NULL DEFAULT 'MEDIA',
+  estado VARCHAR(25) NOT NULL DEFAULT 'OPERATIVO',
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  id_tipo_equipo INT NOT NULL,
+  id_ubicacion INT NOT NULL,
+  PRIMARY KEY (id_equipo),
+  UNIQUE KEY uk_equipo_codigo (codigo),
+  CONSTRAINT fk_equipo_tipo
+    FOREIGN KEY (id_tipo_equipo) REFERENCES tipo_equipo (id_tipo_equipo),
+  CONSTRAINT fk_equipo_ubicacion
+    FOREIGN KEY (id_ubicacion) REFERENCES ubicacion (id_ubicacion)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 5. PLAN DE MANTENIMIENTO PREVENTIVO
+-- ----------------------------------------------------------------------------
+CREATE TABLE plan_mantenimiento (
+  id_plan INT NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(100) NOT NULL,
+  frecuencia_dias INT NOT NULL,
+  fecha_inicio DATE NOT NULL,
+  proxima_fecha DATE NOT NULL,
+  observacion VARCHAR(200) NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  id_equipo INT NOT NULL,
+  id_responsable INT NULL,
+  PRIMARY KEY (id_plan),
+  UNIQUE KEY uk_plan_equipo (id_equipo),
+  CONSTRAINT fk_plan_equipo
+    FOREIGN KEY (id_equipo) REFERENCES equipo (id_equipo),
+  CONSTRAINT fk_plan_responsable
+    FOREIGN KEY (id_responsable) REFERENCES usuario (id_usuario)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 6. REPUESTO (inventario)
+-- ----------------------------------------------------------------------------
+CREATE TABLE repuesto (
+  id_repuesto INT NOT NULL AUTO_INCREMENT,
+  codigo VARCHAR(20) NOT NULL,
+  nombre VARCHAR(100) NOT NULL,
+  descripcion VARCHAR(200) NULL,
+  stock INT NOT NULL DEFAULT 0,
+  stock_minimo INT NOT NULL DEFAULT 0,
+  precio_unitario DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (id_repuesto),
+  UNIQUE KEY uk_repuesto_codigo (codigo)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 7. ORDEN DE TRABAJO
+--    estado: PENDIENTE / EN_PROCESO / CERRADA / CANCELADA
+-- ----------------------------------------------------------------------------
+CREATE TABLE orden_trabajo (
+  id_orden_trabajo INT NOT NULL AUTO_INCREMENT,
+  codigo VARCHAR(20) NOT NULL,
+  descripcion VARCHAR(250) NOT NULL,
+  tipo VARCHAR(15) NOT NULL,
+  estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
+  prioridad VARCHAR(10) NOT NULL DEFAULT 'MEDIA',
+  fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  fecha_programada DATE NULL,
+  fecha_inicio DATETIME NULL,
+  fecha_cierre DATETIME NULL,
+  diagnostico VARCHAR(300) NULL,
+  solucion VARCHAR(300) NULL,
+  costo_repuestos DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  costo_mano_obra DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  costo_total DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  observacion VARCHAR(300) NULL,
+  id_equipo INT NOT NULL,
+  id_tecnico INT NULL,
+  id_plan INT NULL,
+  id_creador INT NULL,
+  PRIMARY KEY (id_orden_trabajo),
+  UNIQUE KEY uk_orden_codigo (codigo),
+  CONSTRAINT fk_orden_equipo
+    FOREIGN KEY (id_equipo) REFERENCES equipo (id_equipo),
+  CONSTRAINT fk_orden_tecnico
+    FOREIGN KEY (id_tecnico) REFERENCES usuario (id_usuario),
+  CONSTRAINT fk_orden_plan
+    FOREIGN KEY (id_plan) REFERENCES plan_mantenimiento (id_plan),
+  CONSTRAINT fk_orden_creador
+    FOREIGN KEY (id_creador) REFERENCES usuario (id_usuario)
+) ENGINE=InnoDB;
+
+-- ----------------------------------------------------------------------------
+-- 8. DETALLE DE REPUESTOS USADOS EN UNA ORDEN
+-- ----------------------------------------------------------------------------
+CREATE TABLE orden_repuesto (
+  id_orden_repuesto INT NOT NULL AUTO_INCREMENT,
+  id_orden_trabajo INT NOT NULL,
+  id_repuesto INT NOT NULL,
+  cantidad INT NOT NULL,
+  precio_unitario DECIMAL(10,2) NOT NULL,
+  subtotal DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (id_orden_repuesto),
+  UNIQUE KEY uk_orden_repuesto (id_orden_trabajo, id_repuesto),
+  CONSTRAINT fk_detalle_orden
+    FOREIGN KEY (id_orden_trabajo) REFERENCES orden_trabajo (id_orden_trabajo),
+  CONSTRAINT fk_detalle_repuesto
+    FOREIGN KEY (id_repuesto) REFERENCES repuesto (id_repuesto)
+) ENGINE=InnoDB;
+
+-- ============================================================================
+-- DATOS DE PRUEBA - VERSION COMPLEJA
+-- ============================================================================
+
+INSERT INTO tipo_equipo (nombre, descripcion) VALUES
+('Aire acondicionado', 'Equipos de climatizacion de ambientes'),
+('Generador electrico', 'Generadores y grupos electrogenos'),
+('Ascensor', 'Ascensores y montacargas'),
+('Servidor', 'Servidores fisicos y equipos de datacenter'),
+('Bomba de agua', 'Bombas y sistemas de bombeo'),
+('Proyector', 'Proyectores multimedia'),
+('UPS', 'Sistemas de alimentacion ininterrumpida');
+
+INSERT INTO ubicacion (nombre, sede, piso, referencia) VALUES
+('Laboratorio de Computo 101', 'Monterrico', '1', 'Pabellon A'),
+('Sala de Servidores', 'Monterrico', '3', 'Pabellon B'),
+('Auditorio Principal', 'Monterrico', '1', 'Pabellon C'),
+('Oficina de Administracion', 'Monterrico', '2', 'Pabellon A'),
+('Laboratorio de Redes 203', 'Monterrico', '2', 'Pabellon B'),
+('Cafeteria Central', 'Monterrico', '1', 'Pabellon D'),
+('Almacen General', 'San Isidro', '1', 'Sotano'),
+('Sala de Profesores', 'Monterrico', '4', 'Pabellon A');
+
+INSERT INTO usuario (codigo_upn, nombre, correo, password, telefono, rol, estado) VALUES
+('N00001', 'Patricia Uceda', 'patricia.uceda@mantenia.pe', '$2b$10$HF.sCF3vhMzsIDL/OTGv2.BwrWZaLT0bGeuTaj8f3GgevtprWAiAi', '987654321', 'ADMIN', 'ACTIVO'),
+('N00002', 'Carlos Ramirez', 'carlos.ramirez@mantenia.pe', '$2b$10$.ypwZAhbPMue7PRPMre4aeqoh6FfFfukVYMi.ShszFUl9jUUOr0te', '987654322', 'SUPERVISOR', 'ACTIVO'),
+('N00003', 'Luis Mora', 'luis.mora@mantenia.pe', '$2b$10$jdKJTOgEcXtbXU17b16zdOYWl4zTM0J8iTSEDGzDtZBfDtIMOELvy', '987654323', 'TECNICO', 'ACTIVO'),
+('N00004', 'Ana Torres', 'ana.torres@mantenia.pe', '$2b$10$7weNYeU0w41TAn8tnvjjTenDli4wGIeRbpoRyTCQJ55dwhS.3SMke', '987654324', 'TECNICO', 'ACTIVO'),
+('N00005', 'Jorge Salas', 'jorge.salas@mantenia.pe', '$2b$10$/rQYcpRTn0wHeUdvG2r5LOswp58gcmHRtij/2HHUQtwl1L/fytXoe', '987654325', 'TECNICO', 'ACTIVO'),
+('N00006', 'Rosa Flores', 'rosa.flores@mantenia.pe', '$2b$10$jdKJTOgEcXtbXU17b16zdOYWl4zTM0J8iTSEDGzDtZBfDtIMOELvy', '987654326', 'TECNICO', 'INACTIVO');
+
+INSERT INTO equipo (codigo, nombre, marca, modelo, serie, fecha_adquisicion, fecha_ultimo_mantenimiento, fecha_proximo_mantenimiento, criticidad, estado, activo, id_tipo_equipo, id_ubicacion) VALUES
+('EQ-001', 'Aire acondicionado split 1', 'LG', 'Dual Inverter 24K', 'LG-AC-001', '2022-03-15', DATE_SUB(CURDATE(), INTERVAL 110 DAY), DATE_SUB(CURDATE(), INTERVAL 20 DAY), 'ALTA', 'OPERATIVO', 1, 1, 1),
+('EQ-002', 'Aire acondicionado split 2', 'Samsung', 'WindFree 36K', 'SM-AC-002', '2021-08-10', DATE_SUB(CURDATE(), INTERVAL 75 DAY), DATE_ADD(CURDATE(), INTERVAL 15 DAY), 'ALTA', 'OPERATIVO', 1, 1, 2),
+('EQ-003', 'Generador diesel 150 kVA', 'Cummins', 'C150D5', 'CU-GEN-003', '2020-01-20', DATE_SUB(CURDATE(), INTERVAL 140 DAY), DATE_ADD(CURDATE(), INTERVAL 40 DAY), 'ALTA', 'OPERATIVO', 1, 2, 7),
+('EQ-004', 'Ascensor principal', 'Otis', 'GeN2', 'OT-ASC-004', '2018-05-05', DATE_SUB(CURDATE(), INTERVAL 35 DAY), DATE_SUB(CURDATE(), INTERVAL 5 DAY), 'ALTA', 'EN_MANTENIMIENTO', 1, 3, 1),
+('EQ-005', 'Servidor Dell PowerEdge', 'Dell', 'R750', 'DL-SRV-005', '2023-02-14', DATE_SUB(CURDATE(), INTERVAL 65 DAY), DATE_ADD(CURDATE(), INTERVAL 25 DAY), 'ALTA', 'OPERATIVO', 1, 4, 2),
+('EQ-006', 'Servidor de respaldo', 'HP', 'ProLiant DL380', 'HP-SRV-006', '2022-07-01', DATE_SUB(CURDATE(), INTERVAL 120 DAY), DATE_ADD(CURDATE(), INTERVAL 60 DAY), 'MEDIA', 'OPERATIVO', 1, 4, 2),
+('EQ-007', 'Bomba de agua 1', 'Pedrollo', 'CPm 200', 'PD-BOM-007', '2021-11-11', DATE_SUB(CURDATE(), INTERVAL 70 DAY), DATE_SUB(CURDATE(), INTERVAL 10 DAY), 'MEDIA', 'OPERATIVO', 1, 5, 7),
+('EQ-008', 'Bomba de agua 2', 'Pedrollo', 'CPm 200', 'PD-BOM-008', '2019-09-09', DATE_SUB(CURDATE(), INTERVAL 200 DAY), DATE_SUB(CURDATE(), INTERVAL 30 DAY), 'ALTA', 'FUERA_DE_SERVICIO', 1, 5, 7),
+('EQ-009', 'Proyector Auditorio', 'Epson', 'PowerLite L520U', 'EP-PRO-009', '2023-04-18', DATE_SUB(CURDATE(), INTERVAL 90 DAY), DATE_ADD(CURDATE(), INTERVAL 30 DAY), 'BAJA', 'OPERATIVO', 1, 6, 3),
+('EQ-010', 'Proyector Laboratorio de Redes', 'Epson', 'PowerLite E20', 'EP-PRO-010', '2022-06-22', DATE_SUB(CURDATE(), INTERVAL 120 DAY), DATE_ADD(CURDATE(), INTERVAL 12 DAY), 'BAJA', 'OPERATIVO', 1, 6, 5),
+('EQ-011', 'UPS Sala de Servidores', 'APC', 'Smart-UPS 10kVA', 'AP-UPS-011', '2021-03-30', DATE_SUB(CURDATE(), INTERVAL 245 DAY), DATE_ADD(CURDATE(), INTERVAL 120 DAY), 'ALTA', 'OPERATIVO', 1, 7, 2),
+('EQ-012', 'Aire acondicionado Lab Redes', 'LG', 'Dual Inverter 18K', 'LG-AC-012', '2023-09-01', DATE_SUB(CURDATE(), INTERVAL 82 DAY), DATE_ADD(CURDATE(), INTERVAL 8 DAY), 'MEDIA', 'OPERATIVO', 1, 1, 5),
+('EQ-013', 'Aire acondicionado Cafeteria', 'Midea', 'Split 18K', 'MD-AC-013', '2024-01-10', DATE_SUB(CURDATE(), INTERVAL 45 DAY), DATE_ADD(CURDATE(), INTERVAL 45 DAY), 'BAJA', 'OPERATIVO', 1, 1, 6),
+('EQ-014', 'Generador portatil 20 kVA', 'Honda', 'EU20i', 'HD-GEN-014', '2023-06-30', DATE_SUB(CURDATE(), INTERVAL 192 DAY), DATE_SUB(CURDATE(), INTERVAL 12 DAY), 'ALTA', 'EN_MANTENIMIENTO', 1, 2, 7);
+
+INSERT INTO plan_mantenimiento (nombre, frecuencia_dias, fecha_inicio, proxima_fecha, observacion, activo, id_equipo, id_responsable) VALUES
+('Preventivo trimestral - Aire Lab 101', 90, DATE_SUB(CURDATE(), INTERVAL 110 DAY), DATE_SUB(CURDATE(), INTERVAL 20 DAY), 'Limpieza de filtros y revision de gas', 1, 1, 3),
+('Preventivo trimestral - Aire Sala Servidores', 90, DATE_SUB(CURDATE(), INTERVAL 75 DAY), DATE_ADD(CURDATE(), INTERVAL 15 DAY), 'Incluye limpieza de serpentin', 1, 2, 4),
+('Preventivo semestral - Generador principal', 180, DATE_SUB(CURDATE(), INTERVAL 140 DAY), DATE_ADD(CURDATE(), INTERVAL 40 DAY), 'Cambio de aceite y filtros', 1, 3, 5),
+('Preventivo mensual - Ascensor', 30, DATE_SUB(CURDATE(), INTERVAL 35 DAY), DATE_SUB(CURDATE(), INTERVAL 5 DAY), 'Revision de puertas y traccion', 1, 4, 3),
+('Preventivo trimestral - Servidor principal', 90, DATE_SUB(CURDATE(), INTERVAL 65 DAY), DATE_ADD(CURDATE(), INTERVAL 25 DAY), 'Limpieza interna y firmware', 1, 5, 4),
+('Preventivo semestral - Servidor respaldo', 180, DATE_SUB(CURDATE(), INTERVAL 120 DAY), DATE_ADD(CURDATE(), INTERVAL 60 DAY), 'Prueba de discos y respaldo', 1, 6, 5),
+('Preventivo bimestral - Bomba 1', 60, DATE_SUB(CURDATE(), INTERVAL 70 DAY), DATE_SUB(CURDATE(), INTERVAL 10 DAY), 'Revision de sellos y presion', 1, 7, 3),
+('Preventivo trimestral - Aire Lab Redes', 90, DATE_SUB(CURDATE(), INTERVAL 82 DAY), DATE_ADD(CURDATE(), INTERVAL 8 DAY), 'Limpieza de filtros', 1, 12, 4),
+('Preventivo anual - UPS', 365, DATE_SUB(CURDATE(), INTERVAL 245 DAY), DATE_ADD(CURDATE(), INTERVAL 120 DAY), 'Prueba de baterias y carga', 1, 11, 5),
+('Preventivo cuatrimestral - Proyector Auditorio', 120, DATE_SUB(CURDATE(), INTERVAL 90 DAY), DATE_ADD(CURDATE(), INTERVAL 30 DAY), 'Limpieza de lente y lampara', 1, 9, 3),
+('Preventivo trimestral - Aire Cafeteria', 90, DATE_SUB(CURDATE(), INTERVAL 45 DAY), DATE_ADD(CURDATE(), INTERVAL 45 DAY), 'Limpieza y revision general', 1, 13, 4),
+('Preventivo semestral - Generador portatil', 180, DATE_SUB(CURDATE(), INTERVAL 192 DAY), DATE_SUB(CURDATE(), INTERVAL 12 DAY), 'Revision de motor y combustible', 1, 14, 5);
+
+INSERT INTO repuesto (codigo, nombre, descripcion, stock, stock_minimo, precio_unitario, activo) VALUES
+('REP-001', 'Filtro de aire 20x25', 'Filtro lavable para aire acondicionado split', 18, 5, 35.00, 1),
+('REP-002', 'Correa de ventilacion', 'Correa de transmision para ventilador', 6, 8, 48.00, 1),
+('REP-003', 'Capacitor 35/5 uF', 'Capacitor de arranque para motor de ventilador', 12, 4, 28.00, 1),
+('REP-004', 'Aceite lubricante 1L', 'Aceite para motor de generador', 4, 6, 42.00, 1),
+('REP-005', 'Filtro de aceite', 'Filtro de aceite para generador diesel', 10, 3, 38.00, 1),
+('REP-006', 'Bateria 12V 100Ah', 'Bateria sellada para UPS y generador', 3, 2, 420.00, 1),
+('REP-007', 'Faja de ascensor', 'Faja de traccion para ascensor GeN2', 2, 2, 680.00, 1),
+('REP-008', 'Disco SSD 1TB', 'Unidad de estado solido para servidor', 5, 2, 310.00, 1),
+('REP-009', 'Memoria RAM 16GB', 'Modulo DDR4 ECC para servidor', 7, 3, 260.00, 1),
+('REP-010', 'Sello mecanico', 'Sello para bomba centrifuga', 4, 5, 95.00, 1),
+('REP-011', 'Rodamiento 6205', 'Rodamiento para motor y bomba', 15, 5, 22.00, 1),
+('REP-012', 'Lampara proyector', 'Lampara de repuesto para proyector Epson', 2, 3, 380.00, 1);
+
+INSERT INTO orden_trabajo (codigo, descripcion, tipo, estado, prioridad, fecha_creacion, fecha_programada, fecha_inicio, fecha_cierre, diagnostico, solucion, costo_repuestos, costo_mano_obra, costo_total, observacion, id_equipo, id_tecnico, id_plan, id_creador) VALUES
+('OT-0001', 'Fuga de aceite en generador principal', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 120 DAY), DATE_SUB(CURDATE(), INTERVAL 118 DAY), DATE_SUB(NOW(), INTERVAL 118 DAY), DATE_SUB(NOW(), INTERVAL 117 DAY), 'Fuga de aceite y filtro saturado', 'Cambio de aceite y filtro', 122.00, 728.00, 850.00, 'Equipo critico para emergencias', 3, 3, NULL, 2),
+('OT-0002', 'Mantenimiento preventivo trimestral de aire', 'PREVENTIVO', 'CERRADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 100 DAY), DATE_SUB(CURDATE(), INTERVAL 98 DAY), DATE_SUB(NOW(), INTERVAL 98 DAY), DATE_SUB(NOW(), INTERVAL 97 DAY), 'Limpieza y revision de gas', 'Limpieza de filtros y recarga de gas', 0.00, 250.00, 250.00, 'Sin observaciones', 1, 4, 1, 2),
+('OT-0003', 'Servidor con errores en disco', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 90 DAY), DATE_SUB(CURDATE(), INTERVAL 88 DAY), DATE_SUB(NOW(), INTERVAL 88 DAY), DATE_SUB(NOW(), INTERVAL 87 DAY), 'Disco con errores SMART', 'Reemplazo de SSD y ampliacion de RAM', 570.00, 210.00, 780.00, 'Se migro la informacion sin perdida', 5, 5, NULL, 2),
+('OT-0004', 'Inspeccion mensual de ascensor', 'PREVENTIVO', 'CERRADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 75 DAY), DATE_SUB(CURDATE(), INTERVAL 73 DAY), DATE_SUB(NOW(), INTERVAL 73 DAY), DATE_SUB(NOW(), INTERVAL 72 DAY), 'Inspeccion mensual', 'Lubricacion y ajuste de puertas', 0.00, 420.00, 420.00, 'Sin observaciones', 4, 3, 4, 2),
+('OT-0005', 'Fuga en bomba de agua 1', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 60 DAY), DATE_SUB(CURDATE(), INTERVAL 58 DAY), DATE_SUB(NOW(), INTERVAL 58 DAY), DATE_SUB(NOW(), INTERVAL 57 DAY), 'Fuga en sello mecanico', 'Cambio de sello y rodamientos', 139.00, 511.00, 650.00, 'Se verifico presion luego del cambio', 7, 4, NULL, 2),
+('OT-0006', 'Limpieza de proyector del auditorio', 'PREVENTIVO', 'CERRADA', 'BAJA', DATE_SUB(NOW(), INTERVAL 45 DAY), DATE_SUB(CURDATE(), INTERVAL 43 DAY), DATE_SUB(NOW(), INTERVAL 43 DAY), DATE_SUB(NOW(), INTERVAL 42 DAY), 'Limpieza de lente', 'Limpieza y calibracion', 0.00, 180.00, 180.00, 'Sin observaciones', 9, 5, 10, 2),
+('OT-0007', 'Preventivo trimestral de aire de servidores', 'PREVENTIVO', 'CERRADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 30 DAY), DATE_SUB(CURDATE(), INTERVAL 28 DAY), DATE_SUB(NOW(), INTERVAL 28 DAY), DATE_SUB(NOW(), INTERVAL 27 DAY), 'Mantenimiento trimestral', 'Limpieza de serpentin y filtros', 0.00, 300.00, 300.00, 'Sin observaciones', 2, 3, 2, 2),
+('OT-0008', 'Aire de laboratorio no enfria', 'CORRECTIVO', 'EN_PROCESO', 'ALTA', DATE_SUB(NOW(), INTERVAL 6 DAY), DATE_SUB(CURDATE(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY), NULL, 'Equipo no enfria', NULL, 0.00, 0.00, 0.00, 'Tecnico revisando presion de gas', 12, 4, NULL, 2),
+('OT-0009', 'Ascensor presenta ruido al cerrar puerta', 'CORRECTIVO', 'PENDIENTE', 'ALTA', DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_ADD(CURDATE(), INTERVAL 1 DAY), NULL, NULL, NULL, NULL, 0.00, 0.00, 0.00, 'Pendiente de asignacion', 4, NULL, NULL, 2),
+('OT-0010', 'Preventivo semestral de servidor de respaldo', 'PREVENTIVO', 'PENDIENTE', 'MEDIA', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, NULL, 0.00, 0.00, 0.00, 'Coordinar ventana de mantenimiento', 6, 5, 6, 1),
+('OT-0011', 'Bomba de agua 2 no arranca', 'CORRECTIVO', 'PENDIENTE', 'ALTA', DATE_SUB(NOW(), INTERVAL 12 DAY), DATE_SUB(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, NULL, 0.00, 0.00, 0.00, 'Orden vencida: requiere atencion urgente', 8, 3, NULL, 2),
+('OT-0012', 'Limpieza de proyector de laboratorio', 'PREVENTIVO', 'PENDIENTE', 'BAJA', DATE_SUB(NOW(), INTERVAL 4 DAY), DATE_ADD(CURDATE(), INTERVAL 10 DAY), NULL, NULL, NULL, NULL, 0.00, 0.00, 0.00, 'Sin urgencia', 10, 4, NULL, 2),
+('OT-0013', 'Revision anual de UPS', 'PREVENTIVO', 'EN_PROCESO', 'MEDIA', DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY), NULL, 'Prueba de baterias', NULL, 0.00, 0.00, 0.00, 'Prueba de baterias en curso', 11, 5, 9, 2),
+('OT-0014', 'Aire de laboratorio hace ruido', 'CORRECTIVO', 'PENDIENTE', 'MEDIA', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(CURDATE(), INTERVAL 2 DAY), NULL, NULL, NULL, NULL, 0.00, 0.00, 0.00, 'Reportado por docente', 1, NULL, NULL, 1),
+('OT-0015', 'Preventivo semestral del generador', 'PREVENTIVO', 'CERRADA', 'BAJA', DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_SUB(CURDATE(), INTERVAL 8 DAY), DATE_SUB(NOW(), INTERVAL 8 DAY), DATE_SUB(NOW(), INTERVAL 7 DAY), 'Revision semestral', 'Cambio de aceite y filtro', 80.00, 140.00, 220.00, 'Sin observaciones', 3, 4, 3, 2),
+('OT-0016', 'Preventivo trimestral de servidor principal', 'PREVENTIVO', 'PENDIENTE', 'MEDIA', DATE_SUB(NOW(), INTERVAL 15 DAY), DATE_SUB(CURDATE(), INTERVAL 5 DAY), NULL, NULL, NULL, NULL, 0.00, 0.00, 0.00, 'Orden vencida', 5, 3, 5, 2),
+('OT-0017', 'Aire de laboratorio hace ruido', 'CORRECTIVO', 'CERRADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 40 DAY), DATE_SUB(CURDATE(), INTERVAL 38 DAY), DATE_SUB(NOW(), INTERVAL 38 DAY), DATE_SUB(NOW(), INTERVAL 37 DAY), 'Ruido en ventilador', 'Cambio de capacitores y filtros', 98.00, 202.00, 300.00, 'Sin observaciones', 1, 4, NULL, 2),
+('OT-0018', 'Ascensor con falla de traccion', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 20 DAY), DATE_SUB(CURDATE(), INTERVAL 18 DAY), DATE_SUB(NOW(), INTERVAL 18 DAY), DATE_SUB(NOW(), INTERVAL 17 DAY), 'Falla de traccion', 'Cambio de faja y calibracion', 680.00, 420.00, 1100.00, 'Se reprogramo la inspeccion mensual', 4, 3, NULL, 2),
+('OT-0019', 'Bomba de agua 1 con vibracion excesiva', 'CORRECTIVO', 'EN_PROCESO', 'ALTA', DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(CURDATE(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY), NULL, 'Vibracion excesiva', NULL, 0.00, 0.00, 0.00, 'Se solicito repuesto', 7, 5, NULL, 2),
+('OT-0020', 'Reporte duplicado de proyector', 'CORRECTIVO', 'CANCELADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 15 DAY), DATE_SUB(CURDATE(), INTERVAL 13 DAY), NULL, NULL, 'Reporte duplicado', 'Se cancelo por duplicidad', 0.00, 0.00, 0.00, 'No requiere atencion', 10, NULL, NULL, 1),
+('OT-0021', 'Aire de servidores no enfria', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(CURDATE(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY), 'Capacitor deteriorado', 'Cambio de capacitor y limpieza', 209.00, 271.00, 480.00, 'Equipo estabilizado', 2, 4, NULL, 2),
+('OT-0022', 'Revision preventiva adicional de UPS', 'PREVENTIVO', 'PENDIENTE', 'MEDIA', DATE_SUB(NOW(), INTERVAL 8 DAY), DATE_SUB(CURDATE(), INTERVAL 8 DAY), NULL, NULL, NULL, NULL, 0.00, 0.00, 0.00, 'Solicitada por administracion', 11, 5, NULL, 1),
+('OT-0023', 'Servidor de respaldo con bateria degradada', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 70 DAY), DATE_SUB(CURDATE(), INTERVAL 68 DAY), DATE_SUB(NOW(), INTERVAL 68 DAY), DATE_SUB(NOW(), INTERVAL 67 DAY), 'Bateria degradada', 'Cambio de bateria', 420.00, 100.00, 520.00, 'Sin observaciones', 6, 3, NULL, 2),
+('OT-0024', 'Proyector con sobrecalentamiento', 'CORRECTIVO', 'CERRADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 55 DAY), DATE_SUB(CURDATE(), INTERVAL 53 DAY), DATE_SUB(NOW(), INTERVAL 53 DAY), DATE_SUB(NOW(), INTERVAL 52 DAY), 'Sobrecalentamiento', 'Cambio de capacitores y rodamientos', 100.00, 240.00, 340.00, 'Sin observaciones', 9, 5, NULL, 2),
+('OT-0025', 'Bomba de agua 2 no arranca', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 150 DAY), DATE_SUB(CURDATE(), INTERVAL 148 DAY), DATE_SUB(NOW(), INTERVAL 148 DAY), DATE_SUB(NOW(), INTERVAL 147 DAY), 'Bomba no arranca', 'Reparacion de tablero y sellos', 224.00, 386.00, 610.00, 'Se recomienda evaluar reemplazo', 8, 3, NULL, 2),
+('OT-0026', 'Generador portatil con falla de encendido', 'CORRECTIVO', 'PENDIENTE', 'ALTA', DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_ADD(CURDATE(), INTERVAL 3 DAY), NULL, NULL, NULL, NULL, 0.00, 0.00, 0.00, 'Pendiente de asignacion', 14, NULL, NULL, 2),
+('OT-0027', 'Preventivo trimestral de aire de cafeteria', 'PREVENTIVO', 'PENDIENTE', 'BAJA', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(CURDATE(), INTERVAL 45 DAY), NULL, NULL, NULL, NULL, 0.00, 0.00, 0.00, 'Programado', 13, 4, 11, 1),
+('OT-0028', 'Ascensor con desnivel en parada', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 140 DAY), DATE_SUB(CURDATE(), INTERVAL 138 DAY), DATE_SUB(NOW(), INTERVAL 138 DAY), DATE_SUB(NOW(), INTERVAL 137 DAY), 'Desnivel en parada', 'Ajuste de guias y calibracion', 481.00, 419.00, 900.00, 'Se ajustaron guias', 4, 3, NULL, 2),
+('OT-0029', 'Ascensor con botonera intermitente', 'CORRECTIVO', 'CERRADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 110 DAY), DATE_SUB(CURDATE(), INTERVAL 108 DAY), DATE_SUB(NOW(), INTERVAL 108 DAY), DATE_SUB(NOW(), INTERVAL 107 DAY), 'Botonera intermitente', 'Revision de conexiones', 0.00, 350.00, 350.00, 'Sin observaciones', 4, 4, NULL, 2),
+('OT-0030', 'Aire de laboratorio con ruido en motor', 'CORRECTIVO', 'CERRADA', 'ALTA', DATE_SUB(NOW(), INTERVAL 130 DAY), DATE_SUB(CURDATE(), INTERVAL 128 DAY), DATE_SUB(NOW(), INTERVAL 128 DAY), DATE_SUB(NOW(), INTERVAL 127 DAY), 'Ruido en motor', 'Cambio de capacitor y rodamiento', 50.00, 350.00, 400.00, 'Sin observaciones', 1, 5, NULL, 2),
+('OT-0031', 'Ascensor con puerta lenta', 'CORRECTIVO', 'CERRADA', 'MEDIA', DATE_SUB(NOW(), INTERVAL 85 DAY), DATE_SUB(CURDATE(), INTERVAL 83 DAY), DATE_SUB(NOW(), INTERVAL 83 DAY), DATE_SUB(NOW(), INTERVAL 82 DAY), 'Puerta lenta', 'Ajuste de operador de puerta', 0.00, 300.00, 300.00, 'Sin observaciones', 4, 3, NULL, 2);
+
+INSERT INTO orden_repuesto (id_orden_trabajo, id_repuesto, cantidad, precio_unitario, subtotal) VALUES
+(1, 4, 2, 42.00, 84.00),
+(1, 5, 1, 38.00, 38.00),
+(3, 8, 1, 310.00, 310.00),
+(3, 9, 1, 260.00, 260.00),
+(5, 10, 1, 95.00, 95.00),
+(5, 11, 2, 22.00, 44.00),
+(15, 4, 1, 42.00, 42.00),
+(15, 5, 1, 38.00, 38.00),
+(17, 1, 2, 35.00, 70.00),
+(17, 3, 1, 28.00, 28.00),
+(18, 7, 1, 680.00, 680.00),
+(21, 1, 3, 35.00, 105.00),
+(21, 2, 1, 48.00, 48.00),
+(21, 3, 2, 28.00, 56.00),
+(23, 6, 1, 420.00, 420.00),
+(24, 3, 2, 28.00, 56.00),
+(24, 11, 2, 22.00, 44.00),
+(25, 10, 1, 95.00, 95.00),
+(25, 11, 3, 22.00, 66.00),
+(25, 1, 1, 35.00, 35.00),
+(25, 3, 1, 28.00, 28.00),
+(28, 3, 3, 28.00, 84.00),
+(28, 11, 3, 22.00, 66.00),
+(28, 2, 2, 48.00, 96.00),
+(28, 1, 4, 35.00, 140.00),
+(28, 10, 1, 95.00, 95.00),
+(30, 3, 1, 28.00, 28.00),
+(30, 11, 1, 22.00, 22.00);
+
+SELECT 'Version compleja cargada correctamente' AS resultado;
+SELECT COUNT(*) AS tipos_equipo FROM tipo_equipo;
+SELECT COUNT(*) AS ubicaciones FROM ubicacion;
+SELECT COUNT(*) AS usuarios FROM usuario;
+SELECT COUNT(*) AS equipos FROM equipo;
+SELECT COUNT(*) AS planes FROM plan_mantenimiento;
+SELECT COUNT(*) AS repuestos FROM repuesto;
+SELECT COUNT(*) AS ordenes FROM orden_trabajo;
+SELECT COUNT(*) AS detalle_repuestos FROM orden_repuesto;
+
+
+
+-- ############################################################################
+-- PARTE 3: CONSULTAS DE VERIFICACION (ejecutar despues de la parte 1 o 2)
+-- ############################################################################
+
+USE bdbmantenia;
+
+SELECT u.correo, u.rol, u.estado
+FROM usuario u
+ORDER BY u.id_usuario;
+
+SELECT e.codigo, e.nombre, e.estado, t.nombre AS tipo, ub.nombre AS ubicacion
+FROM equipo e
+JOIN tipo_equipo t ON t.id_tipo_equipo = e.id_tipo_equipo
+JOIN ubicacion ub ON ub.id_ubicacion = e.id_ubicacion
+ORDER BY e.codigo;
+
+SELECT o.codigo, o.tipo, o.estado, o.prioridad, e.codigo AS equipo,
+       IFNULL(u.nombre, 'Sin asignar') AS tecnico
+FROM orden_trabajo o
+JOIN equipo e ON e.id_equipo = o.id_equipo
+LEFT JOIN usuario u ON u.id_usuario = o.id_tecnico
+ORDER BY o.id_orden_trabajo;
+
+-- Solo existe en la version compleja:
+-- SELECT o.codigo, o.costo_repuestos, o.costo_mano_obra, o.costo_total
+-- FROM orden_trabajo o
+-- ORDER BY o.id_orden_trabajo;
+
+-- Solo existe en la version compleja:
+-- SELECT p.id_plan, p.nombre, p.proxima_fecha, e.codigo AS equipo
+-- FROM plan_mantenimiento p
+-- JOIN equipo e ON e.id_equipo = p.id_equipo
+-- ORDER BY p.proxima_fecha;
+
+-- Solo existe en la version compleja:
+-- SELECT r.codigo, r.nombre, r.stock, r.stock_minimo
+-- FROM repuesto r
+-- WHERE r.stock <= r.stock_minimo
+-- ORDER BY r.nombre;
+
+-- ============================================================================
+-- FIN DEL SCRIPT
+-- ============================================================================

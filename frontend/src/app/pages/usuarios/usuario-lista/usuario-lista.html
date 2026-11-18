@@ -1,0 +1,48 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>Usuarios</h1>
+    <p class="subtitulo">Administradores y técnicos del sistema</p>
+  </div>
+  <button class="btn btn-primario" routerLink="/usuarios/nuevo">
+    <app-icon name="plus" [tamanio]="16"></app-icon> Nuevo usuario
+  </button>
+</div>
+
+<div class="card">
+  @if (cargando()) {
+    <div class="estado-carga"><span class="spinner oscuro"></span> Cargando...</div>
+  } @else if (usuarios().length === 0) {
+    <app-empty-state icono="usuarios" titulo="Sin usuarios" descripcion="No hay usuarios registrados."></app-empty-state>
+  } @else {
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          @for (u of usuarios(); track u.idUsuario) {
+            <tr>
+              <td class="fw-600">{{ u.codigoUpn }}</td>
+              <td>{{ u.nombre }}</td>
+              <td class="texto-suave">{{ u.correo }}</td>
+              <td><app-badge-estado [estado]="u.rol"></app-badge-estado></td>
+              <td><app-badge-estado [estado]="u.estado"></app-badge-estado></td>
+              <td>
+                <div class="fila">
+                  <button class="btn-icono" (click)="router.navigate(['/usuarios', u.idUsuario, 'editar'])" aria-label="Editar">
+                    <app-icon name="edit" [tamanio]="16"></app-icon>
+                  </button>
+                  @if (!esYo(u)) {
+                    <button class="btn-icono" (click)="alternar(u)" [attr.aria-label]="u.estado === 'ACTIVO' ? 'Desactivar' : 'Activar'">
+                      <app-icon [name]="u.estado === 'ACTIVO' ? 'close' : 'check'" [tamanio]="16"></app-icon>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

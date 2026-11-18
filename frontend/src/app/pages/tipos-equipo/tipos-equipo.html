@@ -1,0 +1,92 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>Tipos de equipo</h1>
+    <p class="subtitulo">Categorías de equipos de la institución</p>
+  </div>
+  @if (auth.esAdmin()) {
+    <button class="btn btn-primario" (click)="abrirNuevo()">
+      <app-icon name="plus" [tamanio]="16"></app-icon> Nuevo tipo
+    </button>
+  }
+</div>
+
+<div class="card">
+  @if (cargando()) {
+    <div class="estado-carga"><span class="spinner oscuro"></span> Cargando...</div>
+  } @else if (tipos().length === 0) {
+    <app-empty-state icono="tipos" titulo="Sin tipos" descripcion="No hay tipos de equipo registrados."></app-empty-state>
+  } @else {
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          @for (t of tipos(); track t.idTipoEquipo) {
+            <tr>
+              <td class="fw-600">{{ t.nombre }}</td>
+              <td class="texto-suave">{{ t.descripcion || '—' }}</td>
+              <td><app-badge-estado [estado]="t.activo ? 'ACTIVO' : 'INACTIVO'"></app-badge-estado></td>
+              <td>
+                @if (auth.esAdmin()) {
+                  <div class="fila">
+                    <button class="btn-icono" (click)="abrirEditar(t)" aria-label="Editar">
+                      <app-icon name="edit" [tamanio]="16"></app-icon>
+                    </button>
+                    <button class="btn-icono" (click)="alternar(t)" [attr.aria-label]="t.activo ? 'Desactivar' : 'Activar'">
+                      <app-icon [name]="t.activo ? 'close' : 'check'" [tamanio]="16"></app-icon>
+                    </button>
+                    <button class="btn-icono peligro" (click)="pedirEliminar(t)" aria-label="Eliminar">
+                      <app-icon name="trash" [tamanio]="16"></app-icon>
+                    </button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (dialogForm) {
+  <div class="overlay" (click)="dialogForm = false">
+    <div class="dialogo" (click)="$event.stopPropagation()">
+      <div class="dialogo-cabecera">
+        <h3>{{ editando ? 'Editar tipo' : 'Nuevo tipo de equipo' }}</h3>
+        <button class="btn-icono" (click)="dialogForm = false" aria-label="Cerrar">
+          <app-icon name="close" [tamanio]="16"></app-icon>
+        </button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <div class="form-grupo">
+          <label for="nombre">Nombre *</label>
+          <input id="nombre" class="campo" formControlName="nombre" placeholder="Aire acondicionado">
+        </div>
+        <div class="form-grupo">
+          <label for="descripcion">Descripción</label>
+          <textarea id="descripcion" class="campo" formControlName="descripcion" placeholder="Descripción opcional..."></textarea>
+        </div>
+        <div class="dialogo-acciones">
+          <button type="button" class="btn btn-secundario" (click)="dialogForm = false">Cancelar</button>
+          <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+            @if (guardando()) { <span class="spinner"></span> }
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  [abierto]="dialogEliminar"
+  titulo="Eliminar tipo"
+  [mensaje]="'¿Eliminar el tipo ' + (aEliminar?.nombre ?? '') + '?'"
+  textoConfirmar="Eliminar"
+  [peligroso]="true"
+  [cargando]="eliminando"
+  (confirmar)="confirmarEliminar()"
+  (cancelar)="dialogEliminar = false">
+</app-confirm-dialog>

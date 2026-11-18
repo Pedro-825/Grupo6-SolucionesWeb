@@ -1,0 +1,277 @@
+================================================================================
+ MantenIA - EXPLICACION PARA EL PROFESOR (VERSION SIMPLE Y VERSION COMPLEJA)
+ Curso: Soluciones Web y Aplicaciones Distribuidas (SIST1402A) - UPN
+================================================================================
+
+1. QUE ES MANTENIA (EXPLICACION CORTA)
+--------------------------------------------------------------------------------
+MantenIA es un sistema web para controlar los equipos de una institucion
+(aires acondicionados, generadores, ascensores, servidores, bombas, proyectores,
+UPS) y todo el mantenimiento que reciben.
+
+Hoy muchas instituciones llevan este control en cuadernos, Excel o WhatsApp:
+no saben que equipo falla mas, cuando toca su proximo mantenimiento, cuanto se
+gasta al mes ni que repuestos se estan acabando. MantenIA reemplaza ese desorden
+por un panel web con equipos, ordenes de trabajo, tecnicos, repuestos y
+indicadores.
+
+En una frase: "MantenIA convierte el mantenimiento improvisado en un proceso
+ordenado, medible y preventivo".
+
+
+2. EL PROBLEMA QUE RESUELVE
+--------------------------------------------------------------------------------
+- Un equipo se malogra y nadie sabe a quien avisar.
+- El mantenimiento preventivo se olvida y el equipo falla antes de tiempo.
+- No hay historial: no se sabe que se cambio, quien lo hizo ni cuanto costo.
+- Los repuestos se compran de emergencia o se pierden en el almacen.
+- La jefatura no tiene numeros para decidir: no sabe costos, fallas ni carga
+  de trabajo por tecnico.
+
+MantenIA ordena ese flujo: equipo -> plan -> orden -> tecnico -> repuestos ->
+cierre -> indicadores.
+
+
+3. VERSION SIMPLE (LO MINIMO QUE YA FUNCIONA)
+--------------------------------------------------------------------------------
+La version simple es un sistema completo de gestion de equipos y ordenes:
+
+- Login con correo y contrasena. Dos roles: Administrador y Tecnico.
+- Catalogo de equipos con codigo, marca, modelo, serie, tipo, ubicacion y
+  estado (operativo, en mantenimiento o fuera de servicio).
+- Catalogos de tipos de equipo y ubicaciones.
+- Ordenes de trabajo: se crean, se asignan a un tecnico, se inician y se
+  cierran con diagnostico, solucion y costo de mano de obra.
+- Al cerrar una orden, el equipo actualiza automaticamente su fecha de ultimo
+  mantenimiento y vuelve a estado operativo.
+- Gestion de usuarios (solo el administrador).
+- Dashboard con cantidad de equipos, ordenes abiertas, ordenes vencidas, costo
+  del mes, un grafico de ordenes por estado y las ultimas ordenes.
+- Interfaz web moderna, responsive (se adapta a celular), con modo claro y
+  oscuro.
+
+En resumen: la version simple ya demuestra el flujo principal y sirve para
+explicar el valor del sistema sin abrumar.
+
+
+4. VERSION COMPLEJA (LO QUE SE AGREGA PARA EL PROYECTO FINAL)
+--------------------------------------------------------------------------------
+La version compleja mantiene todo lo anterior y agrega la parte que hace que
+MantenIA sea un sistema de mantenimiento "de verdad":
+
+- Planes de mantenimiento preventivo: cada equipo puede tener un plan con una
+  frecuencia (cada 30, 90, 180 o 365 dias). El sistema avisa cuando esta vencido
+  o proximo a vencer y genera la orden de trabajo con un clic.
+- Inventario de repuestos: stock, stock minimo y precio. El sistema alerta los
+  repuestos que estan por agotarse.
+- Cierre de orden con repuestos: al cerrar una orden se eligen los repuestos
+  usados. El sistema descuenta el stock, calcula el costo de repuestos, suma la
+  mano de obra y obtiene el costo total.
+- Cierre seguro (transaccional): si se intenta usar mas stock del disponible,
+  el sistema rechaza el cierre y NO deja nada a medias: no descuenta stock, no
+  cierra la orden y no modifica el equipo. Todo se revierte. Esto evita errores
+  reales de inventario.
+- Paginacion y filtros: las listas de equipos, ordenes, planes y repuestos se
+  cargan por paginas, con busqueda y filtros, para que funcionen igual de bien
+  con 20 o con 2,000 registros.
+- Documentacion de la API con Swagger: cualquier persona puede ver y probar los
+  servicios web desde una pagina, sin conocer el codigo.
+- Servicio externo de feriados: al programar un mantenimiento, el sistema
+  consulta una API publica de feriados del Peru y advierte si la fecha elegida
+  es un dia no laborable. Si la API no responde, el sistema sigue funcionando.
+- Tres roles: Administrador (todo), Supervisor (equipos, planes, repuestos y
+  ordenes) y Tecnico (solo sus ordenes). Los permisos se validan en el servidor
+  y tambien se reflejan en la interfaz.
+- Dashboard avanzado: costo de mantenimiento por mes, equipos con mas fallas,
+  ordenes por estado, repuestos bajo minimo y planes por vencer.
+- Preparacion para despliegue en un servidor Tomcat, con opcion de HTTPS
+  (certificado SSL) para la demostracion.
+
+
+
+5. RELACION CON EL ODS 9 (INDUSTRIA, INNOVACION E INFRAESTRUCTURA)
+--------------------------------------------------------------------------------
+El ODS 9 no esta puesto "a la fuerza": es el centro del proyecto.
+
+- Infraestructura resiliente: mantener equipos criticos (energia, agua,
+  servidores, ascensores) evita interrupciones y prolonga su vida util.
+- Innovacion: se reemplaza el papel/Excel por un sistema web con datos,
+  alertas y trazabilidad.
+- Eficiencia: menos fallas, menos compras de emergencia, menos desperdicio de
+  repuestos y mejor uso del tiempo de los tecnicos.
+- Digitalizacion de procesos: la institucion pasa de la memoria del tecnico a
+  un historial consultable.
+
+Indicadores que el sistema puede mostrar para sustentar el ODS 9:
+- Porcentaje de mantenimientos preventivos vs correctivos.
+- Equipos con mantenimiento vencido.
+- Costo mensual de mantenimiento.
+- Repuestos bajo minimo.
+- Equipos con mas fallas (para decidir reemplazo o mejora).
+
+
+6. POR QUE ELEGIMOS ESTE TEMA
+--------------------------------------------------------------------------------
+Las ideas clasicas (restaurante, biblioteca, citas medicas, inventario de
+bodega) cumplen, pero son muy vistas y se quedan en un CRUD. MantenIA:
+- Es original y poco comun en el curso.
+- Tiene un proceso real y facil de explicar: reportar falla -> asignar tecnico
+  -> reparar -> cerrar con repuestos -> medir.
+- Permite cubrir todas las semanas del silabo sin inventar modulos: API REST,
+  JPA, JPQL, JWT, CORS, transacciones con rollback, paginacion, Swagger,
+  Angular con rutas/formularios, servicios externos y despliegue.
+- Tiene sentido para una universidad, clinica, fabrica o municipalidad, que son
+  los entornos que el curso menciona.
+- Se puede demostrar en vivo en pocos minutos y cualquier persona entiende el
+  valor sin saber programar.
+
+
+7. COMO EXPLICARLO EN 2 MINUTOS (GUION)
+--------------------------------------------------------------------------------
+"En toda institucion hay equipos que deben funcionar siempre: aire
+acondicionado, generadores, ascensores, servidores, bombas. Cuando fallan, nadie
+sabe quien los atiende, cuando les toca mantenimiento o cuanto se gasta.
+MantenIA es un sistema web que registra esos equipos, programa su mantenimiento
+preventivo y controla las ordenes de trabajo de los tecnicos. Cuando un tecnico
+cierra una orden, registra que repuestos uso; el sistema descuenta el stock,
+calcula el costo y actualiza la fecha del proximo mantenimiento. Si no hay
+stock suficiente, no permite cerrar la orden y revierte todo, para que el
+inventario nunca quede descuadrado. La jefatura ve un panel con costos, fallas
+y alertas. Con eso se reduce el tiempo de inactividad, se alarga la vida de los
+equipos y se usa mejor el presupuesto, que es exactamente el ODS 9."
+
+
+8. GUION DE DEMOSTRACION (5 MINUTOS)
+--------------------------------------------------------------------------------
+1) Login como ADMIN (patricia.uceda@mantenia.pe / Admin123*).
+2) Dashboard: mostrar equipos, ordenes abiertas, vencidas, costo del mes y los
+   graficos. Explicar que los datos son reales de la base.
+3) Equipos: buscar "aire", filtrar por estado, abrir un equipo y mostrar su
+   historial de ordenes / proximo mantenimiento.
+4) Ordenes: crear una orden correctiva para un equipo, asignarla a un tecnico,
+   iniciarla y mostrar el cambio de estado.
+5) Cerrar la orden: agregar repuestos, mostrar como se calcula el subtotal y el
+   total. Cerrar. Mostrar que el stock bajo y que el equipo actualizo su fecha.
+6) Prueba de error: intentar cerrar otra orden con una cantidad mayor al stock.
+   Mostrar el mensaje y explicar que la transaccion revierte todo: la orden
+   sigue en proceso y el stock no cambio.
+7) Planes: mostrar un plan vencido, generar la orden preventiva y explicar que
+   la proxima fecha se recalcula sola.
+8) Repuestos: mostrar los que estan bajo minimo.
+9) Login como TECNICO (luis.mora@mantenia.pe / Tecnico123*): solo ve sus
+   ordenes y no puede entrar a Usuarios. Explicar los roles.
+10) Swagger: abrir /swagger-ui.html, autorizar con el token y ejecutar un GET.
+    Explicar que la API esta documentada.
+11) Cerrar con la relacion con el ODS 9 y el impacto: menos fallas, menos
+    desperdicio, mejor infraestructura.
+
+
+9. MAPEO CON EL SILABO (QUE SE CUMPLE Y DONDE)
+--------------------------------------------------------------------------------
+Semana 1-2  Arquitectura N-capas, MVC, API REST, patrones, estructura Spring
+            Boot. -> Backend por capas (Controlador, Servicio, Repositorio,
+            Entidad), separacion frontend/backend.
+Semana 3-4  JPA, entidades, JpaRepository, CRUD, JPQL, validaciones, errores
+            HTTP. -> Entidades y relaciones, CRUD completo, JPQL con
+            parametros, Bean Validation, @RestControllerAdvice.
+Semana 5    Spring Security, JWT, CORS. -> Login, filtro JWT, roles, CORS
+            configurado para Angular.
+Semana 6    Proyecto final, ODS 9. -> Tema, alcance y enfoque de
+            infraestructura sostenible.
+Semana 7-9  Angular: componentes, rutas, servicios, HTTP, formularios,
+            autenticacion, guards, interceptor. -> Frontend completo con
+            standalone components, rutas lazy, Reactive Forms, guards,
+            interceptores, login y CRUD.
+Semana 10   Integracion frontend-backend. -> Todo el frontend consume la API
+            real; no hay datos mock.
+Semana 11   Paginacion, Swagger, pruebas de API. -> Listas paginadas en
+            backend y Angular; Swagger UI; pruebas de endpoints.
+Semana 12   JPQL con named parameters, @Transactional y rollback. -> Named
+            Queries, cierre de orden transaccional con descuento de stock y
+            rollback ante stock insuficiente.
+Semana 13   Arquitectura orientada al servicio, interoperabilidad. -> API REST
+            documentada y consumo de un servicio externo (feriados).
+Semana 14   Servicios REST y SOAP, microservicios, pruebas de integracion. ->
+            REST propio + servicio externo; comparacion conceptual REST vs
+            SOAP en la exposicion; pruebas de integracion del flujo.
+Semana 15   Despliegue en Tomcat, SSL, infraestructura sostenible. -> .war para
+            Tomcat, perfil SSL con certificado autofirmado y configuracion de
+            CORS/origenes.
+Semana 16   Evaluacion final. -> Demo completa y documentacion.
+
+
+10. VERSION SIMPLE VS VERSION COMPLEJA (COMO RESPONDER AL PROFESOR)
+--------------------------------------------------------------------------------
+La version simple es un subconjunto funcional: sirve para demostrar el proceso
+y validar la arquitectura. La version compleja es la misma aplicacion con los
+modulos que exige la rubrica de las ultimas semanas (paginacion, Swagger,
+transacciones, named queries, servicio externo, roles y despliegue).
+
+Recomendacion: presentar la version compleja como proyecto final. La version
+simple queda como respaldo y como explicacion progresiva: "primero construimos
+el nucleo y luego lo escalamos". Asi se demuestra que el proyecto se penso por
+fases y no se improviso.
+
+Si el profesor pide algo mas sencillo, se puede mostrar solo la version simple:
+login, equipos, ordenes, cierre con costo y dashboard. Sigue siendo coherente y
+funcional. Si pide mas profundidad, se muestra la compleja, que ya esta
+construida sobre la misma base.
+
+
+11. PREGUNTAS PROBABLES Y RESPUESTAS CORTAS
+--------------------------------------------------------------------------------
+- "Por que no usaron microservicios?"
+  Porque el alcance del curso es una aplicacion web distribuida con arquitectura
+  por capas; un monolito modular es mas facil de desplegar, explicar y mantener
+  para este caso. Se dejo preparado para separar servicios en el futuro.
+
+- "Que pasa si dos tecnicos cierran la misma orden a la vez?"
+  La operacion es transaccional y valida el estado; el primero que cierra
+  cambia el estado y el segundo recibe un conflicto (409). Ademas, el stock se
+  bloquea con pessimistic lock al descontar.
+
+- "Que pasa si se cae la API de feriados?"
+  El sistema sigue funcionando: el servicio externo solo genera una advertencia.
+  Si no responde, se muestra un aviso discreto y se permite programar.
+
+- "Por que no usaron Bootstrap o Angular Material?"
+  Se uso SCSS propio con variables, Flexbox y Grid para tener control total del
+  diseno y demostrar la parte de estilos del silabo. Bootstrap y Material son
+  opciones validas, no obligaciones; evitar dependencias tambien simplifica la
+  instalacion en el laboratorio.
+
+- "Como protegen las contrasenas?"
+  Se guardan con BCrypt (hash con sal). No se almacena texto plano y el login
+  devuelve un token JWT con expiracion.
+
+- "Que pasa si intentan usar mas repuestos de los que hay?"
+  El cierre se rechaza con un mensaje que indica el repuesto, lo disponible y lo
+  solicitado. La transaccion hace rollback: no se descuenta stock, no se crea el
+  detalle y la orden sigue en proceso.
+
+- "Como escalaria el sistema?"
+  Con paginacion e indices; luego se podria separar el modulo de inventario, usar
+  notificaciones por correo, codigos QR en los equipos y analitica predictiva.
+
+
+12. ALCANCE FUTURO (NO COMPROMETIDO, SOLO PARA RESPONDER)
+--------------------------------------------------------------------------------
+- Codigos QR en cada equipo para abrir su historial desde el celular.
+- Notificaciones por correo o WhatsApp cuando un plan esta por vencer.
+- Reportes PDF/Excel de costos por sede o por tipo de equipo.
+- Mantenimiento predictivo con sensores (IoT) y reglas de alerta.
+- Aplicacion movil para tecnicos con modo offline.
+- Integracion con el sistema de compras para reponer repuestos automaticamente.
+
+
+13. CIERRE
+--------------------------------------------------------------------------------
+MantenIA no es "otro CRUD": es un proceso completo de mantenimiento con reglas
+de negocio, control de inventario, seguridad por roles y medicion. La version
+simple demuestra el flujo; la compleja demuestra la ingenieria. Ambas estan
+alineadas al ODS 9 y a las competencias del curso: analisis de problemas,
+diseno de soluciones, uso de herramientas y experiencia preprofesional.
+
+================================================================================
+ FIN DE LA EXPLICACION
+================================================================================

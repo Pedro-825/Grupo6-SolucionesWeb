@@ -1,0 +1,358 @@
+/* ============================================================================
+   MantenIA - Estilos globales y sistema de diseño
+   ============================================================================ */
+
+:root {
+  --color-primario: #4f46e5;
+  --color-primario-oscuro: #4338ca;
+  --color-acento: #0ea5e9;
+  --color-exito: #16a34a;
+  --color-advertencia: #f59e0b;
+  --color-peligro: #dc2626;
+
+  --color-fondo: #f6f7fb;
+  --color-superficie: #ffffff;
+  --color-texto: #0f172a;
+  --color-texto-suave: #64748b;
+  --color-borde: #e2e8f0;
+  --color-sidebar: #0f172a;
+  --color-sidebar-texto: #cbd5e1;
+  --color-sidebar-activo: #4f46e5;
+
+  --sombra-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --sombra-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --radio: 14px;
+  --radio-sm: 8px;
+
+  --fuente: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+
+[data-theme='dark'] {
+  --color-fondo: #0b1220;
+  --color-superficie: #111a2c;
+  --color-texto: #e2e8f0;
+  --color-texto-suave: #94a3b8;
+  --color-borde: #24304a;
+  --color-sidebar: #0a101d;
+  --color-sidebar-texto: #94a3b8;
+  --sombra-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sombra-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--fuente);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-primario);
+  text-decoration: none;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+/* --- Botones -------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radio-sm);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primario {
+  background: var(--color-primario);
+  color: #fff;
+}
+.btn-primario:hover:not(:disabled) {
+  background: var(--color-primario-oscuro);
+}
+
+.btn-secundario {
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border-color: var(--color-borde);
+}
+.btn-secundario:hover:not(:disabled) {
+  background: var(--color-fondo);
+}
+
+.btn-peligro {
+  background: var(--color-peligro);
+  color: #fff;
+}
+.btn-peligro:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.btn-icono {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radio-sm);
+  background: transparent;
+  border: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-icono:hover:not(:disabled) {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+}
+.btn-icono.peligro:hover:not(:disabled) {
+  color: var(--color-peligro);
+  border-color: var(--color-peligro);
+}
+
+/* --- Tarjetas ------------------------------------------------------------- */
+.card {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-sm);
+  padding: 20px;
+}
+
+/* --- Tablas --------------------------------------------------------------- */
+.tabla-contenedor {
+  overflow-x: auto;
+}
+table.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+table.tabla thead th {
+  text-align: left;
+  padding: 12px 14px;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+  border-bottom: 1px solid var(--color-borde);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  background: var(--color-superficie);
+}
+table.tabla tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-borde);
+  vertical-align: middle;
+}
+table.tabla tbody tr:last-child td {
+  border-bottom: none;
+}
+table.tabla tbody tr:hover {
+  background: var(--color-fondo);
+}
+
+/* --- Badges --------------------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badge-verde { background: rgba(22, 163, 74, 0.12); color: var(--color-exito); }
+.badge-ambar { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+.badge-rojo { background: rgba(220, 38, 38, 0.12); color: var(--color-peligro); }
+.badge-azul { background: rgba(14, 165, 233, 0.12); color: var(--color-acento); }
+.badge-gris { background: rgba(100, 116, 139, 0.14); color: var(--color-texto-suave); }
+.badge-indigo { background: rgba(79, 70, 229, 0.12); color: var(--color-primario); }
+
+/* --- Formularios ---------------------------------------------------------- */
+.form-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.form-grupo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+.form-grupo .ayuda {
+  font-size: 12px;
+  color: var(--color-texto-suave);
+}
+.campo,
+select.campo,
+textarea.campo {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--color-texto);
+  background: var(--color-superficie);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+textarea.campo {
+  height: auto;
+  padding: 10px 12px;
+  resize: vertical;
+  min-height: 80px;
+}
+.campo:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+.campo.invalido {
+  border-color: var(--color-peligro);
+}
+.error-campo {
+  font-size: 12px;
+  color: var(--color-peligro);
+}
+
+.grid-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 20px;
+}
+@media (max-width: 640px) {
+  .grid-form { grid-template-columns: 1fr; }
+}
+
+/* --- Cabecera de página --------------------------------------------------- */
+.pagina-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.pagina-cabecera h1 {
+  font-size: 22px;
+}
+.pagina-cabecera .subtitulo {
+  color: var(--color-texto-suave);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.acciones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* --- Filtros -------------------------------------------------------------- */
+.filtros {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.filtros .campo {
+  width: auto;
+  min-width: 180px;
+}
+.buscador {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 360px;
+}
+.buscador .campo {
+  width: 100%;
+  padding-left: 36px;
+}
+.buscador svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-texto-suave);
+}
+
+/* --- Utilidades ----------------------------------------------------------- */
+.texto-suave { color: var(--color-texto-suave); }
+.texto-exito { color: var(--color-exito); }
+.texto-peligro { color: var(--color-peligro); }
+.texto-advertencia { color: #b45309; }
+.fw-600 { font-weight: 600; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mb-16 { margin-bottom: 16px; }
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.espaciador { flex: 1; }
+
+/* --- Spinner -------------------------------------------------------------- */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
+.spinner.oscuro {
+  border-color: var(--color-borde);
+  border-top-color: var(--color-primario);
+}
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+.estado-carga {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px;
+  color: var(--color-texto-suave);
+}

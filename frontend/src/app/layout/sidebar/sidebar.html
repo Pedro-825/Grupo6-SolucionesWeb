@@ -1,0 +1,27 @@
+<aside class="sidebar" [class.abierto]="abierto">
+  <div class="marca">
+    <img src="logo.png" alt="MantenIA" class="logo">
+  </div>
+
+  <nav class="nav">
+    @for (item of itemsVisibles; track item.ruta) {
+      <button class="nav-item" [routerLink]="item.ruta" routerLinkActive="activo"
+              [routerLinkActiveOptions]="{ exact: item.ruta === '/dashboard' }"
+              (click)="navegar(item)">
+        <app-icon [name]="item.icono" [tamanio]="18"></app-icon>
+        <span>{{ item.etiqueta }}</span>
+      </button>
+    }
+  </nav>
+
+  <div class="usuario">
+    <div class="usuario-avatar">{{ nombre.charAt(0) }}</div>
+    <div class="usuario-info">
+      <span class="usuario-nombre">{{ nombre }}</span>
+      <span class="usuario-rol">{{ rol }}</span>
+    </div>
+    <button class="btn-salir" (click)="cerrarSesion()" aria-label="Cerrar sesión">
+      <app-icon name="logout" [tamanio]="18"></app-icon>
+    </button>
+  </div>
+</aside>

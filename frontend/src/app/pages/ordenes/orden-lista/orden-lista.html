@@ -1,0 +1,98 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>Órdenes de trabajo</h1>
+    <p class="subtitulo">{{ auth.esTecnico() ? 'Tus órdenes asignadas' : 'Gestión de mantenimientos' }}</p>
+  </div>
+  @if (auth.esAdmin()) {
+    <button class="btn btn-primario" routerLink="/ordenes/nueva">
+      <app-icon name="plus" [tamanio]="16"></app-icon> Nueva orden
+    </button>
+  }
+</div>
+
+@if (auth.esAdmin()) {
+  <div class="filtros">
+    <div class="buscador">
+      <app-icon name="search" [tamanio]="16"></app-icon>
+      <input class="campo" [value]="texto" placeholder="Buscar por código o equipo..."
+             (input)="filtrarTexto($any($event.target).value)">
+    </div>
+    <select class="campo" [value]="estado" (change)="estado = $any($event.target).value; filtrar()">
+      <option value="">Todos los estados</option>
+      @for (e of estados; track e) {
+        <option [value]="e">{{ e === 'PENDIENTE' ? 'Pendiente' : e === 'EN_PROCESO' ? 'En proceso' : 'Cerrada' }}</option>
+      }
+    </select>
+    <select class="campo" [value]="idTecnico" (change)="idTecnico = $any($event.target).value; filtrar()">
+      <option value="">Todos los técnicos</option>
+      @for (t of tecnicos(); track t.idUsuario) {
+        <option [value]="t.idUsuario">{{ t.nombre }}</option>
+      }
+    </select>
+    <button class="btn btn-secundario" (click)="limpiar()">Limpiar</button>
+  </div>
+}
+
+<div class="card">
+  @if (cargando()) {
+    <div class="estado-carga"><span class="spinner oscuro"></span> Cargando órdenes...</div>
+  } @else if (ordenes().length === 0) {
+    <app-empty-state icono="ordenes" titulo="Sin órdenes" descripcion="No se encontraron órdenes de trabajo."></app-empty-state>
+  } @else {
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Equipo</th>
+            <th>Tipo</th>
+            <th>Prioridad</th>
+            <th>Técnico</th>
+            <th>Estado</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of ordenes(); track o.idOrdenTrabajo) {
+            <tr>
+              <td class="fw-600">{{ o.codigo }}</td>
+              <td>{{ o.equipoNombre }}</td>
+              <td><app-badge-estado [estado]="o.tipo"></app-badge-estado></td>
+              <td><app-badge-estado [estado]="o.prioridad"></app-badge-estado></td>
+              <td class="texto-suave">{{ o.tecnicoNombre || 'Sin asignar' }}</td>
+              <td><app-badge-estado [estado]="o.estado"></app-badge-estado></td>
+              <td class="texto-suave">{{ o.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <div class="fila">
+                  <button class="btn-icono" (click)="router.navigate(['/ordenes', o.idOrdenTrabajo])" aria-label="Ver detalle">
+                    <app-icon name="eye" [tamanio]="16"></app-icon>
+                  </button>
+                  @if (auth.esAdmin() && o.estado === 'PENDIENTE') {
+                    <button class="btn-icono" (click)="router.navigate(['/ordenes', o.idOrdenTrabajo, 'editar'])" aria-label="Editar">
+                      <app-icon name="edit" [tamanio]="16"></app-icon>
+                    </button>
+                    <button class="btn-icono peligro" (click)="pedirEliminar(o)" aria-label="Eliminar">
+                      <app-icon name="trash" [tamanio]="16"></app-icon>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<app-confirm-dialog
+  [abierto]="dialogAbierto"
+  titulo="Eliminar orden"
+  [mensaje]="'¿Seguro que deseas eliminar la orden ' + (ordenAEliminar?.codigo ?? '') + '?'"
+  textoConfirmar="Eliminar"
+  [peligroso]="true"
+  [cargando]="eliminando"
+  (confirmar)="confirmarEliminar()"
+  (cancelar)="cancelarEliminar()">
+</app-confirm-dialog>

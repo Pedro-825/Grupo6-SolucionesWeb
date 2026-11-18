@@ -1,0 +1,66 @@
+<div class="login">
+  <div class="login-marca">
+    <div class="marca-contenido">
+      <img src="logo.png" alt="MantenIA" class="marca-logo">
+      <p class="marca-frase">Mantenimiento inteligente para tu infraestructura.</p>
+      <ul class="marca-beneficios">
+        <li>
+          <app-icon name="check" [tamanio]="16"></app-icon>
+          <span>Controla equipos, órdenes y técnicos en un solo lugar</span>
+        </li>
+        <li>
+          <app-icon name="check" [tamanio]="16"></app-icon>
+          <span>Reduce fallas con mantenimiento preventivo</span>
+        </li>
+        <li>
+          <app-icon name="check" [tamanio]="16"></app-icon>
+          <span>Mide costos y mejora la vida útil de tus activos</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="login-formulario">
+    <div class="tarjeta-login">
+      <h1>Bienvenido</h1>
+      <p class="subtitulo">Ingresa con tu correo institucional para continuar.</p>
+
+      <form [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
+        <div class="form-grupo">
+          <label for="correo">Correo</label>
+          <input id="correo" type="email" class="campo" formControlName="correo"
+                 placeholder="tu.correo@mantenia.pe" autocomplete="username"
+                 [class.invalido]="form.get('correo')!.invalid && form.get('correo')!.touched">
+          @if (form.get('correo')!.invalid && form.get('correo')!.touched) {
+            <span class="error-campo">Ingresa un correo válido.</span>
+          }
+        </div>
+
+        <div class="form-grupo">
+          <label for="password">Contraseña</label>
+          <input id="password" type="password" class="campo" formControlName="password"
+                 placeholder="••••••••" autocomplete="current-password"
+                 [class.invalido]="form.get('password')!.invalid && form.get('password')!.touched">
+          @if (form.get('password')!.invalid && form.get('password')!.touched) {
+            <span class="error-campo">La contraseña es obligatoria.</span>
+          }
+        </div>
+
+        @if (errorMensaje) {
+          <div class="error-login">{{ errorMensaje }}</div>
+        }
+
+        <button type="submit" class="btn btn-primario btn-bloque" [disabled]="cargando">
+          @if (cargando) { <span class="spinner"></span> }
+          Ingresar
+        </button>
+      </form>
+
+      <div class="credenciales">
+        <p><strong>Cuentas de prueba</strong></p>
+        <p>Admin: patricia.uceda&#64;mantenia.pe / Admin123*</p>
+        <p>Técnico: luis.mora&#64;mantenia.pe / Tecnico123*</p>
+      </div>
+    </div>
+  </div>
+</div>

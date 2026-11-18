@@ -1,0 +1,110 @@
+.detalle-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.col-derecha {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.card-titulo {
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+
+.detalle-lista {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.detalle-lista > div {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-borde);
+  font-size: 13.5px;
+}
+.detalle-lista > div:last-child { border-bottom: none; }
+.detalle-lista dt {
+  width: 120px;
+  flex-shrink: 0;
+  color: var(--color-texto-suave);
+  font-weight: 500;
+}
+.detalle-lista dd {
+  margin: 0;
+  color: var(--color-texto);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.paso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  padding-bottom: 22px;
+}
+.paso:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 30px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--color-borde);
+}
+.paso-circulo {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-fondo);
+  border: 2px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.paso.completado .paso-circulo {
+  background: var(--color-exito);
+  border-color: var(--color-exito);
+  color: #fff;
+}
+.paso.activo .paso-circulo {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #fff;
+}
+.paso-etiqueta {
+  font-size: 13.5px;
+  color: var(--color-texto);
+}
+
+.descripcion {
+  margin: 0 0 8px;
+}
+.resultado {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--color-fondo);
+  border-radius: var(--radio-sm);
+  font-size: 13px;
+}
+.resultado p {
+  margin: 4px 0;
+}
+
+@media (max-width: 900px) {
+  .detalle-grid { grid-template-columns: 1fr; }
+}
