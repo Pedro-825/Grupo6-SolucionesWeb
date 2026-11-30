@@ -1,14 +1,14 @@
 import { Component, EventEmitter, Input, Output, OnChanges, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CerrarOrdenRequest } from '../../../core/models/orden.models';
+import { CerrarOrdenRequest } from '../../../core/models';
 import { Icon } from '../../../shared/icon/icon';
+import { Modal } from '../../../shared/components/modal/modal';
 
 @Component({
   selector: 'app-cerrar-orden-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, Icon],
-  templateUrl: './cerrar-orden-dialog.html',
-  styleUrl: './cerrar-orden-dialog.scss'
+  imports: [ReactiveFormsModule, Icon, Modal],
+  templateUrl: './cerrar-orden-dialog.html'
 })
 export class CerrarOrdenDialog implements OnChanges {
   @Input() abierto = false;

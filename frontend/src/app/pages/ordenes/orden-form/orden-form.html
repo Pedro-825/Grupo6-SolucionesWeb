@@ -64,9 +64,9 @@
     </div>
 
     <div class="form-acciones">
-      <button type="button" class="btn btn-secundario" routerLink="/ordenes">Cancelar</button>
+      <button type="button" class="btn btn-secundario" routerLink="/ordenes"><app-icon name="close" [tamanio]="16"></app-icon> Cancelar</button>
       <button type="submit" class="btn btn-primario" [disabled]="cargando()">
-        @if (cargando()) { <span class="spinner"></span> }
+        @if (cargando()) { <span class="spinner"></span> } @else { <app-icon name="save" [tamanio]="16"></app-icon> }
         Guardar
       </button>
     </div>

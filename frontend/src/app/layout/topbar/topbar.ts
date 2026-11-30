@@ -17,35 +17,19 @@ export class Topbar implements OnInit {
 
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
-  private readonly theme = inject(ThemeService);
+  protected readonly theme = inject(ThemeService);
 
   titulo = 'Dashboard';
 
+  /** El título sale del campo "data.titulo" de la ruta activa (app.routes.ts). */
   ngOnInit(): void {
-    this.router.events
-      .pipe(filter(e => e instanceof NavigationEnd))
-      .subscribe(() => this.actualizarTitulo());
+    this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => this.actualizarTitulo());
     this.actualizarTitulo();
-  }
-
-  get oscuro(): boolean {
-    return this.theme.oscuro();
-  }
-
-  protected alternarTema(): void {
-    this.theme.alternar();
-  }
-
-  protected cerrarSesion(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
   }
 
   private actualizarTitulo(): void {
     let ruta = this.router.routerState.snapshot.root;
-    while (ruta.firstChild) {
-      ruta = ruta.firstChild;
-    }
+    while (ruta.firstChild) ruta = ruta.firstChild;
     this.titulo = ruta.data['titulo'] ?? 'Dashboard';
   }
 }

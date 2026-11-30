@@ -48,7 +48,9 @@
         <select id="tipo" class="campo" formControlName="idTipoEquipo" [class.invalido]="campoInvalido('idTipoEquipo')">
           <option [ngValue]="null">Seleccionar...</option>
           @for (t of tipos(); track t.idTipoEquipo) {
-            <option [ngValue]="t.idTipoEquipo">{{ t.nombre }}</option>
+            @if (t.activo || t.idTipoEquipo === form.value.idTipoEquipo) {
+              <option [ngValue]="t.idTipoEquipo">{{ t.nombre }}</option>
+            }
           }
         </select>
         @if (campoInvalido('idTipoEquipo')) { <span class="error-campo">Selecciona un tipo.</span> }
@@ -58,7 +60,9 @@
         <select id="ubicacion" class="campo" formControlName="idUbicacion" [class.invalido]="campoInvalido('idUbicacion')">
           <option [ngValue]="null">Seleccionar...</option>
           @for (u of ubicaciones(); track u.idUbicacion) {
-            <option [ngValue]="u.idUbicacion">{{ u.nombre }} - {{ u.sede }}</option>
+            @if (u.activo || u.idUbicacion === form.value.idUbicacion) {
+              <option [ngValue]="u.idUbicacion">{{ u.nombre }} - {{ u.sede }}</option>
+            }
           }
         </select>
         @if (campoInvalido('idUbicacion')) { <span class="error-campo">Selecciona una ubicación.</span> }
@@ -74,9 +78,9 @@
     </div>
 
     <div class="form-acciones">
-      <button type="button" class="btn btn-secundario" routerLink="/equipos">Cancelar</button>
+      <button type="button" class="btn btn-secundario" routerLink="/equipos"><app-icon name="close" [tamanio]="16"></app-icon> Cancelar</button>
       <button type="submit" class="btn btn-primario" [disabled]="cargando()">
-        @if (cargando()) { <span class="spinner"></span> }
+        @if (cargando()) { <span class="spinner"></span> } @else { <app-icon name="save" [tamanio]="16"></app-icon> }
         Guardar
       </button>
     </div>

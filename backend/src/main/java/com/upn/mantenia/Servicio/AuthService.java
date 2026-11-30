@@ -1,56 +1,42 @@
 package com.upn.mantenia.Servicio;
 
-import com.upn.mantenia.DTO.LoginRequest;
-import com.upn.mantenia.DTO.LoginResponse;
-import com.upn.mantenia.DTO.UsuarioSesionDTO;
+import com.upn.mantenia.DTO.AuthDto;
+import com.upn.mantenia.DTO.UsuarioDto;
+import com.upn.mantenia.Entidad.Enums.EstadoUsuario;
 import com.upn.mantenia.Entidad.Usuario;
-import com.upn.mantenia.Excepcion.CredencialesInvalidasException;
-import com.upn.mantenia.Excepcion.RecursoNoEncontradoException;
+import com.upn.mantenia.Excepcion.ApiException;
 import com.upn.mantenia.Repositorio.UsuarioRepository;
 import com.upn.mantenia.Security.JwtService;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-/**
- * Logica de autenticacion: valida credenciales y emite el token JWT.
- */
+/** Valida el correo y la contrasena contra la BD y entrega el token JWT. */
 @Service
 public class AuthService {
 
-    private final AuthenticationManager authenticationManager;
-    private final JwtService jwtService;
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public AuthService(AuthenticationManager authenticationManager,
-                       JwtService jwtService,
-                       UsuarioRepository usuarioRepository) {
-        this.authenticationManager = authenticationManager;
-        this.jwtService = jwtService;
+    public AuthService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
-    public LoginResponse login(LoginRequest request) {
-        try {
-            authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(request.correo(), request.password()));
-        } catch (AuthenticationException ex) {
-            throw new CredencialesInvalidasException("Correo o contrasena incorrectos");
-        }
-
+    public AuthDto.LoginResponse login(AuthDto.LoginRequest request) {
         Usuario usuario = usuarioRepository.findByCorreo(request.correo())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+                .filter(u -> u.getEstado() == EstadoUsuario.ACTIVO)
+                .filter(u -> passwordEncoder.matches(request.password(), u.getPassword()))
+                .orElseThrow(() -> ApiException.noAutorizado("Correo o contrasena incorrectos"));
 
-        String token = jwtService.generateToken(usuario);
-        long expiraEn = jwtService.expirationMinutes() * 60;
-
-        return new LoginResponse(token, "Bearer", expiraEn, UsuarioSesionDTO.desde(usuario));
+        return new AuthDto.LoginResponse(jwtService.generarToken(usuario), UsuarioDto.Response.desde(usuario));
     }
 
-    public UsuarioSesionDTO obtenerActual(String correo) {
-        Usuario usuario = usuarioRepository.findByCorreo(correo)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
-        return UsuarioSesionDTO.desde(usuario);
+    /** Datos actuales del usuario que hizo la peticion (leidos de la BD, no del token). */
+    public UsuarioDto.Response actual(String correo) {
+        return usuarioRepository.findByCorreo(correo)
+                .map(UsuarioDto.Response::desde)
+                .orElseThrow(() -> ApiException.noEncontrado("Usuario no encontrado"));
     }
 }

@@ -1,0 +1,240 @@
+================================================================================
+ MantenIA - GUIA DEL SISTEMA (para la exposicion)
+ Curso: Soluciones Web y Aplicaciones Distribuidas (SIST1402A) - UPN
+================================================================================
+
+
+1. QUE ES Y PARA QUE SIRVE
+--------------------------------------------------------------------------------
+MantenIA es un sistema web para GESTIONAR EL MANTENIMIENTO DE EQUIPOS de una
+institucion (aires acondicionados, generadores, ascensores, servidores, bombas,
+proyectores, UPS...).
+
+Problema que resuelve:
+  Sin un sistema, el mantenimiento se lleva en papeles o Excel: no se sabe que
+  equipos estan malos, que tecnico atiende cada falla, que mantenimientos estan
+  vencidos ni cuanto se gasta.
+
+Objetivo:
+  Centralizar en un solo lugar los equipos, sus ubicaciones, las ordenes de
+  trabajo (preventivas y correctivas), los tecnicos y los costos, y mostrar un
+  dashboard con el estado actual del mantenimiento.
+
+Usuarios (roles):
+  - ADMINISTRADOR: administra todo (equipos, ordenes, catalogos, usuarios).
+  - TECNICO: ve sus ordenes asignadas, las inicia y las cierra.
+
+
+2. TECNOLOGIAS (arquitectura de 3 capas)
+--------------------------------------------------------------------------------
+   Navegador                Servidor                         Base de datos
+ +-------------+  HTTP    +------------------------+  JPA   +----------------+
+ |  Angular 21 | <------> | Spring Boot 3.3 (Java  | <----> | MySQL 8        |
+ |  (puerto    |  JSON    | 21) API REST           |        | (Workbench)    |
+ |   4200)     |  + JWT   | (puerto 8080)          |        | bdbmantenia    |
+ +-------------+          +------------------------+        +----------------+
+
+  - Frontend : Angular 21 (componentes standalone, signals, Chart.js).
+  - Backend  : Spring Boot (Web, Data JPA/Hibernate, Validation, Security) + JWT.
+  - BD       : MySQL, administrada con MySQL Workbench.
+  - Se comunican por una API REST: el frontend pide datos en JSON y el backend
+    los consulta en MySQL. El frontend NUNCA toca la base de datos directamente.
+
+
+3. ESTRUCTURA DEL PROYECTO
+--------------------------------------------------------------------------------
+final_soluciones-web/
+|- BDS.txt                 Script SQL (crea la BD y carga datos de prueba)
+|- GUIA_SISTEMA.txt        Este documento
+|- backend/                Spring Boot
+|   |- pom.xml             Dependencias (Maven)
+|   |- src/main/resources/application.properties   (BD, JWT, CORS)
+|   `- src/main/java/com/upn/mantenia/
+|       |- Controlador/    Reciben las peticiones HTTP (endpoints /api/...)
+|       |- Servicio/       Logica de negocio y reglas
+|       |- Repositorio/    Consultas a la BD (Spring Data JPA)
+|       |- Entidad/        Clases que representan las tablas (+ Enums.java)
+|       |- DTO/            Formatos de entrada/salida de la API (Request/Response)
+|       |- Excepcion/      Manejo uniforme de errores
+|       `- Security/       JWT, filtro, CORS y reglas de acceso
+`- frontend/               Angular
+    `- src/app/
+        |- core/           Servicios HTTP, modelos, guards, interceptores
+        |- layout/         Sidebar (menu) y topbar (titulo, tema, cerrar sesion)
+        |- shared/         Componentes reutilizables (iconos, modal, badges...)
+        `- pages/          Una carpeta por pantalla (dashboard, equipos, etc.)
+
+
+4. BASE DE DATOS (bdbmantenia) - 5 TABLAS
+--------------------------------------------------------------------------------
+  tipo_equipo   (id, nombre, descripcion, activo)
+  ubicacion     (id, nombre, sede, piso, referencia, activo)
+  usuario       (id, codigo_upn, nombre, correo, password BCrypt, rol, estado)
+  equipo        (id, codigo, nombre, marca, modelo, serie, fechas, estado,
+                 id_tipo_equipo -> tipo_equipo, id_ubicacion -> ubicacion)
+  orden_trabajo (id, codigo, descripcion, tipo, estado, prioridad, fechas,
+                 diagnostico, solucion, costo, observacion,
+                 id_equipo -> equipo, id_tecnico -> usuario)
+
+Relaciones:
+  Un TIPO tiene muchos EQUIPOS.        Una UBICACION tiene muchos EQUIPOS.
+  Un EQUIPO tiene muchas ORDENES.      Un TECNICO (usuario) atiende muchas ORDENES.
+
+Valores fijos (enums, en Entidad/Enums.java):
+  Rol: ADMIN, TECNICO            Estado usuario: ACTIVO, INACTIVO
+  Estado equipo: OPERATIVO, EN_MANTENIMIENTO, FUERA_DE_SERVICIO
+  Estado orden : PENDIENTE, EN_PROCESO, CERRADA
+  Tipo orden   : PREVENTIVO, CORRECTIVO       Prioridad: BAJA, MEDIA, ALTA
+
+
+5. COMO VIAJA UN DATO (ejemplo: abrir el Dashboard)
+--------------------------------------------------------------------------------
+  1. Angular (DashboardPage) llama a DashboardService.resumen().
+  2. Se envia GET http://localhost:8080/api/dashboard/resumen
+     con la cabecera  Authorization: Bearer <token>   (la agrega el
+     interceptor auth.interceptor.ts).
+  3. Spring Security (JwtAuthenticationFilter) valida el token.
+  4. DashboardController -> DashboardService -> Repositorios (EquipoRepository,
+     OrdenTrabajoRepository) -> consultas JPA/Hibernate -> MySQL.
+  5. El servicio arma el objeto DashboardDto.Resumen y Spring lo convierte a JSON.
+  6. Angular recibe el JSON y pinta los indicadores, el grafico y las listas.
+
+Todos los numeros del dashboard salen de la BD en cada carga (boton "Actualizar").
+
+
+6. SEGURIDAD: LOGIN, JWT Y ROLES
+--------------------------------------------------------------------------------
+  Login:
+   1. El usuario escribe correo y contrasena.
+   2. POST /api/auth/login (unico endpoint publico).
+   3. AuthService busca el usuario en la BD, verifica que este ACTIVO y compara
+      la contrasena con el hash BCrypt guardado (nunca se guarda en texto plano).
+   4. Si es correcto, devuelve un TOKEN JWT (firmado, dura 8 horas) con el
+      correo y el rol.
+   5. Angular guarda el token en localStorage y lo envia en cada peticion.
+
+  Cerrar sesion:
+   El boton "Cerrar sesion" (barra superior y menu lateral) borra el token y el
+   usuario del navegador y vuelve al login. Si el token vence, el sistema cierra
+   la sesion solo y avisa.
+
+  Roles - dos niveles de proteccion:
+   - Frontend: guards de ruta (auth.guard / role.guard) y botones que se ocultan
+     segun el rol (por ejemplo, "Usuarios" solo lo ve el ADMIN).
+   - Backend (la que realmente protege): @PreAuthorize("hasRole('ADMIN')") en
+     cada endpoint de crear/editar/eliminar. Si un tecnico intenta saltarse la
+     pantalla, el servidor responde 403.
+
+  CORS: el backend solo acepta peticiones desde http://localhost:4200.
+
+
+7. MODULOS (pantallas)
+--------------------------------------------------------------------------------
+  Dashboard    Indicadores (equipos operativos, ordenes abiertas, mantenimientos
+               vencidos, costo del mes y acumulado), grafico de ordenes por
+               estado, barras de equipos por estado, lista de ordenes vencidas y
+               ordenes recientes. Todo calculado desde MySQL.
+  Equipos      Lista con busqueda y filtros (estado, tipo). Detalle con historial
+               de ordenes. Crear/editar/eliminar (ADMIN).
+  Ordenes      Lista (el tecnico solo ve las suyas). Crear/editar (ADMIN),
+               Iniciar y Cerrar (ADMIN o tecnico asignado).
+  Tipos equipo Catalogo con cantidad de equipos por tipo. Activar/desactivar.
+  Ubicaciones  Catalogo con cantidad de equipos por ubicacion.
+  Usuarios     (solo ADMIN) Alta y edicion; activar/desactivar; muestra las
+               ordenes abiertas de cada tecnico.
+  Ajustes      Datos de la cuenta (leidos de la BD), tema claro/oscuro.
+
+
+8. REGLAS DE NEGOCIO (las valida el backend, en Servicio/)
+--------------------------------------------------------------------------------
+  Ciclo de una orden:
+     PENDIENTE --(Iniciar)--> EN_PROCESO --(Cerrar)--> CERRADA
+   - Iniciar: el equipo pasa a EN_MANTENIMIENTO.
+   - Cerrar : exige diagnostico, solucion y costo; el equipo vuelve a OPERATIVO
+              y se actualiza su "ultimo mantenimiento".
+   - Solo se edita o elimina una orden PENDIENTE.
+   - Solo el ADMIN o el tecnico asignado pueden iniciar/cerrar una orden.
+   - Solo se asigna a usuarios con rol TECNICO y estado ACTIVO.
+   - El codigo de la orden se genera solo (OT-0001, OT-0002...).
+  Otras:
+   - No se elimina un equipo con ordenes, ni un tipo/ubicacion con equipos.
+   - Codigos de equipo, correos y codigos UPN no se pueden repetir.
+   - Siempre debe existir al menos un ADMIN activo; nadie puede desactivarse a
+     si mismo.
+   - "Mantenimiento vencido" = orden abierta cuya fecha programada ya paso.
+
+
+9. API REST (resumen)
+--------------------------------------------------------------------------------
+  POST   /api/auth/login              Publico. Devuelve token + usuario
+  GET    /api/auth/me                 Usuario logueado (leido de la BD)
+  GET    /api/dashboard/resumen       Datos del dashboard
+  GET    /api/equipos  (?texto&estado&idTipo&idUbicacion)
+  GET    /api/equipos/{id}  |  /{id}/ordenes
+  POST/PUT/DELETE /api/equipos[/{id}]  Solo ADMIN
+  GET    /api/ordenes (?estado&idTecnico&texto) | /mias | /{id}
+  POST/PUT/DELETE /api/ordenes[/{id}] Solo ADMIN
+  PATCH  /api/ordenes/{id}/iniciar    ADMIN o tecnico asignado
+  PATCH  /api/ordenes/{id}/cerrar     ADMIN o tecnico asignado
+  GET    /api/tipos-equipo | /api/ubicaciones
+  POST/PUT/PATCH(/activo)/DELETE      Solo ADMIN
+  GET    /api/usuarios/tecnicos       Tecnicos activos (para asignar ordenes)
+  GET/POST/PUT/PATCH(/estado) /api/usuarios   Solo ADMIN
+
+  Errores: siempre JSON  { status, mensaje, path, errores }.
+  Codigos: 400 validacion, 401 sin sesion, 403 sin permiso, 404 no existe,
+           409 regla de negocio.
+
+
+10. COMO EJECUTARLO
+--------------------------------------------------------------------------------
+  Requisitos: Java 21, Maven (o ./mvnw), Node 20+ y MySQL 8 con Workbench.
+
+  1) Base de datos
+     MySQL Workbench -> abrir BDS.txt -> ejecutar la PARTE 1.
+     (Es obligatorio: crea la BD "bdbmantenia", las tablas y los datos.)
+  2) Backend
+     En backend/src/main/resources/application.properties revisar
+     spring.datasource.password (por defecto 123456789).
+        cd backend
+        ./mvnw spring-boot:run          -> http://localhost:8080
+  3) Frontend
+        cd frontend
+        npm install                     (solo la primera vez)
+        npm start                       -> http://localhost:4200
+
+  Cuentas de prueba:
+     ADMIN    patricia.uceda@mantenia.pe   Admin123*
+     ADMIN    carlos.ramirez@mantenia.pe   Super123*
+     TECNICO  luis.mora@mantenia.pe        Tecnico123*
+     TECNICO  ana.torres@mantenia.pe       Tecnico123*
+     TECNICO  jorge.salas@mantenia.pe      Tecnico123*
+     INACTIVO rosa.flores@mantenia.pe      (sirve para probar el rechazo de login)
+
+  Problemas frecuentes:
+   - "No se pudo conectar con el servidor": el backend esta apagado.
+   - Error de conexion en el backend: revisar que MySQL este encendido, que la
+     BD exista (ejecutar BDS.txt) y la contrasena en application.properties.
+
+
+11. GUION SUGERIDO PARA EXPONER (5-8 min)
+--------------------------------------------------------------------------------
+  1. Problema y objetivo (seccion 1).
+  2. Arquitectura: Angular <-> Spring Boot <-> MySQL (seccion 2). Mostrar
+     la estructura de carpetas (seccion 3).
+  3. Mostrar el modelo de datos en Workbench (seccion 4).
+  4. Demo ADMIN: login -> dashboard -> crear una orden -> asignarla a un tecnico.
+  5. Demo TECNICO: login -> ver solo sus ordenes -> Iniciar -> Cerrar con
+     diagnostico y costo -> volver al dashboard y ver que cambiaron los numeros
+     (esto demuestra que todo viene de la BD).
+  6. Seguridad: JWT + roles; probar que un tecnico no ve "Usuarios" (seccion 6).
+  7. Cerrar sesion y conclusiones.
+
+  Posibles preguntas:
+   - Por que JWT? Porque la API no guarda sesiones: cada peticion lleva su token.
+   - Donde se validan los permisos? En el backend (@PreAuthorize); el frontend
+     solo oculta botones para mejorar la experiencia.
+   - Por que DTOs? Para no exponer las entidades (por ejemplo la contrasena) y
+     controlar exactamente que datos viajan.
+   - Por que BCrypt? Guarda un hash, no la contrasena; no se puede "desencriptar".
+================================================================================

@@ -51,7 +51,7 @@
         }
 
         <button type="submit" class="btn btn-primario btn-bloque" [disabled]="cargando">
-          @if (cargando) { <span class="spinner"></span> }
+          @if (cargando) { <span class="spinner"></span> } @else { <app-icon name="login" [tamanio]="16"></app-icon> }
           Ingresar
         </button>
       </form>

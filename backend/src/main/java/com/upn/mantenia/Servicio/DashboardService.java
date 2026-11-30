@@ -1,57 +1,61 @@
 package com.upn.mantenia.Servicio;
 
-import com.upn.mantenia.DTO.DashboardResumenDTO;
-import com.upn.mantenia.DTO.EstadoConteoDTO;
-import com.upn.mantenia.DTO.OrdenTrabajoResponse;
-import com.upn.mantenia.Entidad.EstadoEquipo;
-import com.upn.mantenia.Entidad.EstadoOrden;
+import com.upn.mantenia.DTO.DashboardDto.Conteo;
+import com.upn.mantenia.DTO.DashboardDto.Resumen;
+import com.upn.mantenia.DTO.OrdenDto;
+import com.upn.mantenia.Entidad.Enums.EstadoEquipo;
+import com.upn.mantenia.Entidad.Enums.EstadoOrden;
 import com.upn.mantenia.Repositorio.EquipoRepository;
 import com.upn.mantenia.Repositorio.OrdenTrabajoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
+/** Arma el resumen del dashboard consultando la BD en cada peticion. */
 @Service
 public class DashboardService {
 
     private final EquipoRepository equipoRepository;
-    private final OrdenTrabajoRepository ordenTrabajoRepository;
+    private final OrdenTrabajoRepository ordenRepository;
 
-    public DashboardService(EquipoRepository equipoRepository, OrdenTrabajoRepository ordenTrabajoRepository) {
+    public DashboardService(EquipoRepository equipoRepository, OrdenTrabajoRepository ordenRepository) {
         this.equipoRepository = equipoRepository;
-        this.ordenTrabajoRepository = ordenTrabajoRepository;
+        this.ordenRepository = ordenRepository;
     }
 
     @Transactional(readOnly = true)
-    public DashboardResumenDTO resumen() {
-        long totalEquipos = equipoRepository.count();
-        long equiposOperativos = equipoRepository.countByEstado(EstadoEquipo.OPERATIVO);
+    public Resumen resumen() {
+        LocalDate hoy = LocalDate.now();
 
-        List<EstadoOrden> abiertos = List.of(EstadoOrden.PENDIENTE, EstadoOrden.EN_PROCESO);
-        long ordenesAbiertas = ordenTrabajoRepository.countByEstadoIn(abiertos);
-        long mantenimientosVencidos = ordenTrabajoRepository.contarVencidas(abiertos, LocalDate.now());
+        // Un conteo por cada estado posible: asi el grafico siempre muestra los 3 estados, aunque sean 0.
+        List<Conteo> equiposPorEstado = Arrays.stream(EstadoEquipo.values())
+                .map(e -> new Conteo(e.name(), equipoRepository.countByEstado(e))).toList();
+        List<Conteo> ordenesPorEstado = Arrays.stream(EstadoOrden.values())
+                .map(e -> new Conteo(e.name(), ordenRepository.countByEstado(e))).toList();
 
-        LocalDateTime inicioMes = LocalDate.now().withDayOfMonth(1).atStartOfDay();
-        BigDecimal costoMes = ordenTrabajoRepository.sumarCostoEntre(EstadoOrden.CERRADA, inicioMes, LocalDateTime.now());
+        long abiertas = ordenesPorEstado.stream()
+                .filter(c -> !c.estado().equals(EstadoOrden.CERRADA.name()))
+                .mapToLong(Conteo::total).sum();
 
-        List<EstadoConteoDTO> ordenesPorEstado = new ArrayList<>();
-        for (Object[] fila : ordenTrabajoRepository.contarPorEstado()) {
-            EstadoOrden estado = (EstadoOrden) fila[0];
-            long total = (Long) fila[1];
-            ordenesPorEstado.add(new EstadoConteoDTO(estado.name(), total));
-        }
+        LocalDateTime inicioMes = hoy.withDayOfMonth(1).atStartOfDay();
+        LocalDateTime desdeSiempre = LocalDate.EPOCH.atStartOfDay();
 
-        List<OrdenTrabajoResponse> recientes = ordenTrabajoRepository.findTop5ByOrderByFechaCreacionDesc().stream()
-                .map(OrdenTrabajoResponse::desde)
-                .toList();
-
-        return new DashboardResumenDTO(
-                totalEquipos, equiposOperativos, ordenesAbiertas, mantenimientosVencidos,
-                costoMes, ordenesPorEstado, recientes);
+        return new Resumen(
+                equipoRepository.count(),
+                equipoRepository.countByEstado(EstadoEquipo.OPERATIVO),
+                abiertas,
+                ordenRepository.contarVencidas(EstadoOrden.CERRADA, hoy),
+                ordenRepository.sumarCostos(EstadoOrden.CERRADA, inicioMes),
+                ordenRepository.sumarCostos(EstadoOrden.CERRADA, desdeSiempre),
+                equiposPorEstado,
+                ordenesPorEstado,
+                ordenRepository.findTop5ByEstadoNotAndFechaProgramadaBeforeOrderByFechaProgramadaAsc(EstadoOrden.CERRADA, hoy)
+                        .stream().map(OrdenDto.Response::desde).toList(),
+                ordenRepository.findTop5ByOrderByFechaCreacionDesc()
+                        .stream().map(OrdenDto.Response::desde).toList());
     }
 }

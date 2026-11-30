@@ -5,23 +5,23 @@
 
   <nav class="nav">
     @for (item of itemsVisibles; track item.ruta) {
-      <button class="nav-item" [routerLink]="item.ruta" routerLinkActive="activo"
-              [routerLinkActiveOptions]="{ exact: item.ruta === '/dashboard' }"
-              (click)="navegar(item)">
+      <a class="nav-item" [routerLink]="item.ruta" routerLinkActive="activo"
+         [routerLinkActiveOptions]="{ exact: item.ruta === '/dashboard' }" (click)="cerrar.emit()">
         <app-icon [name]="item.icono" [tamanio]="18"></app-icon>
         <span>{{ item.etiqueta }}</span>
-      </button>
+      </a>
     }
   </nav>
 
   <div class="usuario">
-    <div class="usuario-avatar">{{ nombre.charAt(0) }}</div>
+    <div class="usuario-avatar">{{ auth.usuarioActual()?.nombre?.charAt(0) }}</div>
     <div class="usuario-info">
-      <span class="usuario-nombre">{{ nombre }}</span>
-      <span class="usuario-rol">{{ rol }}</span>
+      <span class="usuario-nombre">{{ auth.usuarioActual()?.nombre }}</span>
+      <span class="usuario-rol">{{ auth.usuarioActual()?.rol }}</span>
     </div>
-    <button class="btn-salir" (click)="cerrarSesion()" aria-label="Cerrar sesión">
-      <app-icon name="logout" [tamanio]="18"></app-icon>
-    </button>
   </div>
+  <button class="nav-item cerrar-sesion" (click)="auth.logout()">
+    <app-icon name="logout" [tamanio]="18"></app-icon>
+    <span>Cerrar sesión</span>
+  </button>
 </aside>

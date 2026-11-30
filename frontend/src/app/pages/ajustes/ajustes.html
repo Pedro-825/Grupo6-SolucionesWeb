@@ -12,7 +12,7 @@
       <div><dt>Nombre</dt><dd>{{ auth.usuarioActual()?.nombre }}</dd></div>
       <div><dt>Correo</dt><dd>{{ auth.usuarioActual()?.correo }}</dd></div>
       <div><dt>Rol</dt><dd>{{ auth.usuarioActual()?.rol }}</dd></div>
-      <div><dt>ID</dt><dd>{{ auth.usuarioActual()?.idUsuario }}</dd></div>
+      <div><dt>Código</dt><dd>{{ auth.usuarioActual()?.codigoUpn }}</dd></div>
     </dl>
   </div>
 
@@ -24,8 +24,8 @@
         <p class="texto-suave" style="margin:4px 0 0">Cambia entre modo claro y oscuro</p>
       </div>
       <button class="btn btn-secundario" (click)="theme.alternar()">
-        <app-icon [name]="oscuro ? 'sol' : 'luna'" [tamanio]="16"></app-icon>
-        {{ oscuro ? 'Cambiar a claro' : 'Cambiar a oscuro' }}
+        <app-icon [name]="theme.oscuro() ? 'sol' : 'luna'" [tamanio]="16"></app-icon>
+        {{ theme.oscuro() ? 'Cambiar a claro' : 'Cambiar a oscuro' }}
       </button>
     </div>
   </div>

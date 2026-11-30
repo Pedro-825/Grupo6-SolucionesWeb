@@ -17,16 +17,7 @@
   flex-direction: column;
   gap: 20px;
 }
-.col-derecha {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
 
-.card-titulo {
-  font-size: 15px;
-  margin-bottom: 14px;
-}
 .card-cabecera {
   display: flex;
   align-items: center;
@@ -68,6 +59,7 @@
 .alerta-lista li {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   padding: 10px 0;
   border-bottom: 1px solid var(--color-borde);
@@ -77,8 +69,42 @@
 .alerta-lista li:last-child {
   border-bottom: none;
 }
-.alerta-lista app-badge-estado {
-  margin-left: auto;
+.alerta-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.clicable {
+  cursor: pointer;
+}
+.centrado {
+  justify-content: center;
+  padding-bottom: 16px;
+}
+
+/* Barras de "Equipos por estado" (CSS puro, sin librería) */
+.barra-fila {
+  margin-bottom: 14px;
+}
+.barra-fila:last-child {
+  margin-bottom: 0;
+}
+.barra-texto {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.barra-fondo {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-fondo);
+  overflow: hidden;
+}
+.barra-relleno {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
 }
 
 @media (max-width: 1100px) {

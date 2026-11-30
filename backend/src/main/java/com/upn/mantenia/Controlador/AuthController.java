@@ -1,11 +1,9 @@
 package com.upn.mantenia.Controlador;
 
-import com.upn.mantenia.DTO.LoginRequest;
-import com.upn.mantenia.DTO.LoginResponse;
-import com.upn.mantenia.DTO.UsuarioSesionDTO;
+import com.upn.mantenia.DTO.AuthDto;
+import com.upn.mantenia.DTO.UsuarioDto;
 import com.upn.mantenia.Servicio.AuthService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -20,13 +18,15 @@ public class AuthController {
         this.authService = authService;
     }
 
+    /** Publico. Devuelve el token JWT y los datos del usuario. */
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(authService.login(request));
+    public AuthDto.LoginResponse login(@Valid @RequestBody AuthDto.LoginRequest request) {
+        return authService.login(request);
     }
 
+    /** Datos del usuario logueado, leidos de la BD. */
     @GetMapping("/me")
-    public ResponseEntity<UsuarioSesionDTO> me(Principal principal) {
-        return ResponseEntity.ok(authService.obtenerActual(principal.getName()));
+    public UsuarioDto.Response me(Principal principal) {
+        return authService.actual(principal.getName());
     }
 }

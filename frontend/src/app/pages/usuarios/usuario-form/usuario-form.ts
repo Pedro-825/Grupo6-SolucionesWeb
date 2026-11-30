@@ -4,15 +4,14 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { UsuarioService } from '../../../core/services/usuario.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { ROLES, ESTADOS_USUARIO } from '../../../core/models/usuario.models';
+import { ROLES, ESTADOS_USUARIO } from '../../../core/models';
 import { Icon } from '../../../shared/icon/icon';
 
 @Component({
   selector: 'app-usuario-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, Icon],
-  templateUrl: './usuario-form.html',
-  styleUrl: './usuario-form.scss'
+  templateUrl: './usuario-form.html'
 })
 export class UsuarioFormPage implements OnInit {
   private readonly fb = inject(FormBuilder);

@@ -1,13 +1,9 @@
 package com.upn.mantenia.Servicio;
 
-import com.upn.mantenia.DTO.EquipoRequest;
-import com.upn.mantenia.DTO.EquipoResponse;
+import com.upn.mantenia.DTO.EquipoDto;
+import com.upn.mantenia.Entidad.Enums.EstadoEquipo;
 import com.upn.mantenia.Entidad.Equipo;
-import com.upn.mantenia.Entidad.EstadoEquipo;
-import com.upn.mantenia.Entidad.TipoEquipo;
-import com.upn.mantenia.Entidad.Ubicacion;
-import com.upn.mantenia.Excepcion.RecursoNoEncontradoException;
-import com.upn.mantenia.Excepcion.ReglaNegocioException;
+import com.upn.mantenia.Excepcion.ApiException;
 import com.upn.mantenia.Repositorio.EquipoRepository;
 import com.upn.mantenia.Repositorio.OrdenTrabajoRepository;
 import com.upn.mantenia.Repositorio.TipoEquipoRepository;
@@ -21,82 +17,74 @@ import java.util.List;
 public class EquipoService {
 
     private final EquipoRepository equipoRepository;
-    private final TipoEquipoRepository tipoEquipoRepository;
+    private final TipoEquipoRepository tipoRepository;
     private final UbicacionRepository ubicacionRepository;
-    private final OrdenTrabajoRepository ordenTrabajoRepository;
+    private final OrdenTrabajoRepository ordenRepository;
 
-    public EquipoService(EquipoRepository equipoRepository,
-                         TipoEquipoRepository tipoEquipoRepository,
-                         UbicacionRepository ubicacionRepository,
-                         OrdenTrabajoRepository ordenTrabajoRepository) {
+    public EquipoService(EquipoRepository equipoRepository, TipoEquipoRepository tipoRepository,
+                         UbicacionRepository ubicacionRepository, OrdenTrabajoRepository ordenRepository) {
         this.equipoRepository = equipoRepository;
-        this.tipoEquipoRepository = tipoEquipoRepository;
+        this.tipoRepository = tipoRepository;
         this.ubicacionRepository = ubicacionRepository;
-        this.ordenTrabajoRepository = ordenTrabajoRepository;
+        this.ordenRepository = ordenRepository;
     }
 
     @Transactional(readOnly = true)
-    public List<EquipoResponse> listar(String texto, EstadoEquipo estado, Integer idTipo, Integer idUbicacion) {
+    public List<EquipoDto.Response> listar(String texto, EstadoEquipo estado, Integer idTipo, Integer idUbicacion) {
         return equipoRepository.buscar(texto, estado, idTipo, idUbicacion).stream()
-                .map(EquipoResponse::desde)
-                .toList();
+                .map(EquipoDto.Response::desde).toList();
     }
 
     @Transactional(readOnly = true)
-    public EquipoResponse obtener(Integer id) {
-        return EquipoResponse.desde(obtenerEntidad(id));
+    public EquipoDto.Response obtener(Integer id) {
+        return EquipoDto.Response.desde(buscar(id));
     }
 
     @Transactional
-    public EquipoResponse crear(EquipoRequest request) {
+    public EquipoDto.Response crear(EquipoDto.Request request) {
         if (equipoRepository.existsByCodigo(request.codigo())) {
-            throw new ReglaNegocioException("Ya existe un equipo con ese codigo");
+            throw ApiException.conflicto("Ya existe un equipo con ese codigo");
         }
-        Equipo equipo = new Equipo();
-        aplicar(equipo, request);
-        return EquipoResponse.desde(equipoRepository.save(equipo));
+        return guardar(new Equipo(), request);
     }
 
     @Transactional
-    public EquipoResponse actualizar(Integer id, EquipoRequest request) {
-        Equipo equipo = obtenerEntidad(id);
-        if (!equipo.getCodigo().equalsIgnoreCase(request.codigo())
-                && equipoRepository.existsByCodigo(request.codigo())) {
-            throw new ReglaNegocioException("Ya existe un equipo con ese codigo");
+    public EquipoDto.Response actualizar(Integer id, EquipoDto.Request request) {
+        Equipo equipo = buscar(id);
+        if (!equipo.getCodigo().equalsIgnoreCase(request.codigo()) && equipoRepository.existsByCodigo(request.codigo())) {
+            throw ApiException.conflicto("Ya existe un equipo con ese codigo");
         }
-        aplicar(equipo, request);
-        return EquipoResponse.desde(equipoRepository.save(equipo));
+        return guardar(equipo, request);
     }
 
     @Transactional
     public void eliminar(Integer id) {
-        Equipo equipo = obtenerEntidad(id);
-        if (ordenTrabajoRepository.countByEquipoIdEquipo(id) > 0) {
-            throw new ReglaNegocioException("No se puede eliminar: el equipo tiene ordenes de trabajo");
+        Equipo equipo = buscar(id);
+        if (ordenRepository.countByEquipoIdEquipo(id) > 0) {
+            throw ApiException.conflicto("No se puede eliminar: el equipo tiene ordenes de trabajo");
         }
         equipoRepository.delete(equipo);
     }
 
-    private void aplicar(Equipo equipo, EquipoRequest request) {
-        TipoEquipo tipo = tipoEquipoRepository.findById(request.idTipoEquipo())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Tipo de equipo no encontrado"));
-        Ubicacion ubicacion = ubicacionRepository.findById(request.idUbicacion())
-                .orElseThrow(() -> new RecursoNoEncontradoException("Ubicacion no encontrada"));
-
-        equipo.setCodigo(request.codigo().trim());
-        equipo.setNombre(request.nombre().trim());
-        equipo.setMarca(request.marca());
-        equipo.setModelo(request.modelo());
-        equipo.setSerie(request.serie());
-        equipo.setFechaAdquisicion(request.fechaAdquisicion());
-        equipo.setFechaUltimoMantenimiento(request.fechaUltimoMantenimiento());
-        equipo.setEstado(request.estado() == null ? EstadoEquipo.OPERATIVO : request.estado());
-        equipo.setTipoEquipo(tipo);
-        equipo.setUbicacion(ubicacion);
+    /** Copia los datos del formulario al equipo (nuevo o existente) y lo guarda. */
+    private EquipoDto.Response guardar(Equipo equipo, EquipoDto.Request r) {
+        equipo.setTipoEquipo(tipoRepository.findById(r.idTipoEquipo())
+                .orElseThrow(() -> ApiException.noEncontrado("Tipo de equipo no encontrado")));
+        equipo.setUbicacion(ubicacionRepository.findById(r.idUbicacion())
+                .orElseThrow(() -> ApiException.noEncontrado("Ubicacion no encontrada")));
+        equipo.setCodigo(r.codigo().trim());
+        equipo.setNombre(r.nombre().trim());
+        equipo.setMarca(r.marca());
+        equipo.setModelo(r.modelo());
+        equipo.setSerie(r.serie());
+        equipo.setFechaAdquisicion(r.fechaAdquisicion());
+        equipo.setFechaUltimoMantenimiento(r.fechaUltimoMantenimiento());
+        equipo.setEstado(r.estado() == null ? EstadoEquipo.OPERATIVO : r.estado());
+        return EquipoDto.Response.desde(equipoRepository.save(equipo));
     }
 
-    private Equipo obtenerEntidad(Integer id) {
-        return equipoRepository.findConRelaciones(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Equipo no encontrado"));
+    private Equipo buscar(Integer id) {
+        return equipoRepository.findByIdEquipo(id)
+                .orElseThrow(() -> ApiException.noEncontrado("Equipo no encontrado"));
     }
 }

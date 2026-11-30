@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { Equipo, Usuario, TIPOS_ORDEN, PRIORIDADES } from '../../../core/models';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -6,17 +7,13 @@ import { OrdenService } from '../../../core/services/orden.service';
 import { EquipoService } from '../../../core/services/equipo.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { Equipo } from '../../../core/models/equipo.models';
-import { Usuario } from '../../../core/models/usuario.models';
-import { TIPOS_ORDEN, PRIORIDADES } from '../../../core/models/orden.models';
 import { Icon } from '../../../shared/icon/icon';
 
 @Component({
   selector: 'app-orden-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, Icon],
-  templateUrl: './orden-form.html',
-  styleUrl: './orden-form.scss'
+  templateUrl: './orden-form.html'
 })
 export class OrdenFormPage implements OnInit {
   private readonly fb = inject(FormBuilder);

@@ -4,18 +4,18 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UbicacionService } from '../../core/services/ubicacion.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
-import { Ubicacion } from '../../core/models/catalogo.models';
+import { Ubicacion } from '../../core/models';
 import { BadgeEstado } from '../../shared/components/badge-estado/badge-estado';
 import { ConfirmDialog } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyState } from '../../shared/components/empty-state/empty-state';
 import { Icon } from '../../shared/icon/icon';
+import { Modal } from '../../shared/components/modal/modal';
 
 @Component({
   selector: 'app-ubicaciones',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, BadgeEstado, ConfirmDialog, EmptyState, Icon],
-  templateUrl: './ubicaciones.html',
-  styleUrl: './ubicaciones.scss'
+  imports: [CommonModule, ReactiveFormsModule, BadgeEstado, ConfirmDialog, EmptyState, Icon, Modal],
+  templateUrl: './ubicaciones.html'
 })
 export class UbicacionesPage implements OnInit {
   private readonly ubicacionService = inject(UbicacionService);

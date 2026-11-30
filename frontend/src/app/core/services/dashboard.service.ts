@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../api.config';
-import { DashboardResumen } from '../models/dashboard.models';
+import { DashboardResumen } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {

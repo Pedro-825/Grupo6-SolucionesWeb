@@ -1,18 +1,33 @@
 <div class="pagina-cabecera">
   <div>
     <h1>Dashboard</h1>
-    <p class="subtitulo">Resumen del estado del mantenimiento</p>
+    <p class="subtitulo">Resumen del mantenimiento, calculado con los datos de la base de datos</p>
   </div>
+  <button class="btn btn-secundario" (click)="cargar()" [disabled]="cargando()">
+    <app-icon name="refresh" [tamanio]="16"></app-icon> Actualizar
+  </button>
 </div>
 
 @if (cargando()) {
   <div class="estado-carga"><span class="spinner oscuro"></span> Cargando resumen...</div>
+} @else if (error()) {
+  <div class="card">
+    <app-empty-state icono="alert" titulo="No se pudo cargar el dashboard"
+                     descripcion="Verifica que el backend (puerto 8080) y MySQL estén encendidos."></app-empty-state>
+    <div class="fila centrado">
+      <button class="btn btn-primario" (click)="cargar()">
+        <app-icon name="refresh" [tamanio]="16"></app-icon> Reintentar
+      </button>
+    </div>
+  </div>
 } @else if (datos(); as res) {
   <div class="kpis">
-    <app-stat-card titulo="Equipos activos" [valor]="res.equiposOperativos + ' de ' + res.totalEquipos" icono="equipos" color="indigo"></app-stat-card>
+    <app-stat-card titulo="Equipos operativos" [valor]="res.equiposOperativos + ' de ' + res.totalEquipos"
+                   icono="equipos" color="indigo"></app-stat-card>
     <app-stat-card titulo="Órdenes abiertas" [valor]="res.ordenesAbiertas" icono="ordenes" color="azul"></app-stat-card>
     <app-stat-card titulo="Mantenimientos vencidos" [valor]="res.mantenimientosVencidos" icono="alert" color="rojo"></app-stat-card>
-    <app-stat-card titulo="Costo del mes" [valor]="'S/ ' + (res.costoMes | number:'1.2-2')" icono="money" color="verde"></app-stat-card>
+    <app-stat-card titulo="Costo del mes" [valor]="'S/ ' + (res.costoMes | number:'1.2-2')"
+                   [detalle]="'Acumulado: S/ ' + (res.costoTotal | number:'1.2-2')" icono="money" color="verde"></app-stat-card>
   </div>
 
   <div class="dashboard-grid">
@@ -27,30 +42,25 @@
       <div class="card">
         <div class="card-cabecera">
           <h3 class="card-titulo">Órdenes recientes</h3>
-          <button class="btn btn-secundario" (click)="router.navigate(['/ordenes'])">Ver todas</button>
+          <button class="btn btn-secundario" (click)="router.navigate(['/ordenes'])">
+            Ver todas <app-icon name="arrowRight" [tamanio]="16"></app-icon>
+          </button>
         </div>
         <div class="tabla-contenedor">
           <table class="tabla">
             <thead>
-              <tr>
-                <th>Código</th>
-                <th>Equipo</th>
-                <th>Técnico</th>
-                <th>Estado</th>
-                <th>Fecha</th>
-              </tr>
+              <tr><th>Código</th><th>Equipo</th><th>Técnico</th><th>Estado</th><th>Fecha</th></tr>
             </thead>
             <tbody>
               @for (o of res.ordenesRecientes; track o.idOrdenTrabajo) {
-                <tr (click)="router.navigate(['/ordenes', o.idOrdenTrabajo])" style="cursor:pointer">
+                <tr (click)="router.navigate(['/ordenes', o.idOrdenTrabajo])" class="clicable">
                   <td class="fw-600">{{ o.codigo }}</td>
                   <td>{{ o.equipoNombre }}</td>
                   <td>{{ o.tecnicoNombre || 'Sin asignar' }}</td>
                   <td><app-badge-estado [estado]="o.estado"></app-badge-estado></td>
                   <td class="texto-suave">{{ o.fechaCreacion | date:'dd/MM/yyyy' }}</td>
                 </tr>
-              }
-              @empty {
+              } @empty {
                 <tr><td colspan="5" class="texto-suave">No hay órdenes registradas.</td></tr>
               }
             </tbody>
@@ -63,23 +73,39 @@
       <div class="card alertas">
         <div class="alertas-cabecera">
           <app-icon name="alert" [tamanio]="18"></app-icon>
-          <h3 class="card-titulo">Alertas</h3>
+          <h3 class="card-titulo">Mantenimientos vencidos</h3>
         </div>
         <p class="alerta-resumen">
-          {{ res.mantenimientosVencidos }} mantenimiento(s) vencido(s) sin atender.
+          {{ res.mantenimientosVencidos }} orden(es) abierta(s) con fecha programada ya pasada.
         </p>
         <ul class="alerta-lista">
-          @for (o of alertas(); track o.idOrdenTrabajo) {
+          @for (o of res.ordenesVencidas; track o.idOrdenTrabajo) {
             <li (click)="router.navigate(['/ordenes', o.idOrdenTrabajo])">
-              <span class="fw-600">{{ o.codigo }}</span>
-              <span class="texto-suave">{{ o.equipoNombre }}</span>
+              <div class="alerta-texto">
+                <span class="fw-600">{{ o.codigo }} · {{ o.equipoNombre }}</span>
+                <span class="texto-suave">{{ diasAtraso(o.fechaProgramada) }} día(s) de atraso</span>
+              </div>
               <app-badge-estado [estado]="o.estado"></app-badge-estado>
             </li>
-          }
-          @empty {
-            <li class="texto-suave">Sin órdenes pendientes.</li>
+          } @empty {
+            <li class="texto-suave">No hay mantenimientos vencidos.</li>
           }
         </ul>
+      </div>
+
+      <div class="card">
+        <h3 class="card-titulo">Equipos por estado</h3>
+        @for (e of res.equiposPorEstado; track e.estado) {
+          <div class="barra-fila">
+            <div class="barra-texto">
+              <span>{{ etiqueta(e.estado) }}</span>
+              <span class="fw-600">{{ e.total }}</span>
+            </div>
+            <div class="barra-fondo">
+              <div class="barra-relleno" [style.width.%]="porcentaje(e.total)" [style.background]="color(e.estado)"></div>
+            </div>
+          </div>
+        }
       </div>
     </div>
   </div>

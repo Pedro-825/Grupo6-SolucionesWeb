@@ -1,7 +1,7 @@
 package com.upn.mantenia.Repositorio;
 
+import com.upn.mantenia.Entidad.Enums.EstadoEquipo;
 import com.upn.mantenia.Entidad.Equipo;
-import com.upn.mantenia.Entidad.EstadoEquipo;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,16 +14,13 @@ public interface EquipoRepository extends JpaRepository<Equipo, Integer> {
 
     boolean existsByCodigo(String codigo);
 
+    long countByEstado(EstadoEquipo estado);
+
     long countByTipoEquipoIdTipoEquipo(Integer idTipoEquipo);
 
     long countByUbicacionIdUbicacion(Integer idUbicacion);
 
-    long countByEstado(EstadoEquipo estado);
-
-    /**
-     * Busqueda con filtros opcionales. JPQL con parametros nombrados y
-     * EntityGraph para traer tipo y ubicacion sin N+1.
-     */
+    /** Busqueda con filtros opcionales (si un filtro es null, se ignora). */
     @EntityGraph(attributePaths = {"tipoEquipo", "ubicacion"})
     @Query("""
             SELECT e FROM Equipo e
@@ -41,7 +38,15 @@ public interface EquipoRepository extends JpaRepository<Equipo, Integer> {
                         @Param("idTipo") Integer idTipo,
                         @Param("idUbicacion") Integer idUbicacion);
 
+    /** Un equipo con su tipo y ubicacion ya cargados. */
     @EntityGraph(attributePaths = {"tipoEquipo", "ubicacion"})
-    @Query("SELECT e FROM Equipo e WHERE e.idEquipo = :id")
-    Optional<Equipo> findConRelaciones(@Param("id") Integer id);
+    Optional<Equipo> findByIdEquipo(Integer idEquipo);
+
+    /** Filas [idTipoEquipo, cantidad de equipos]. */
+    @Query("SELECT e.tipoEquipo.idTipoEquipo, COUNT(e) FROM Equipo e GROUP BY e.tipoEquipo.idTipoEquipo")
+    List<Object[]> contarPorTipo();
+
+    /** Filas [idUbicacion, cantidad de equipos]. */
+    @Query("SELECT e.ubicacion.idUbicacion, COUNT(e) FROM Equipo e GROUP BY e.ubicacion.idUbicacion")
+    List<Object[]> contarPorUbicacion();
 }

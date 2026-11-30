@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { OrdenTrabajo, ESTADOS_ORDEN, Usuario } from '../../../core/models';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Subject, debounceTime } from 'rxjs';
@@ -6,8 +7,6 @@ import { OrdenService } from '../../../core/services/orden.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { OrdenTrabajo, ESTADOS_ORDEN } from '../../../core/models/orden.models';
-import { Usuario } from '../../../core/models/usuario.models';
 import { BadgeEstado } from '../../../shared/components/badge-estado/badge-estado';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
@@ -17,8 +16,7 @@ import { Icon } from '../../../shared/icon/icon';
   selector: 'app-orden-lista',
   standalone: true,
   imports: [CommonModule, RouterLink, BadgeEstado, ConfirmDialog, EmptyState, Icon],
-  templateUrl: './orden-lista.html',
-  styleUrl: './orden-lista.scss'
+  templateUrl: './orden-lista.html'
 })
 export class OrdenListaPage implements OnInit, OnDestroy {
   private readonly ordenService = inject(OrdenService);

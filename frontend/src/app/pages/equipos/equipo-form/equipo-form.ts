@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { TipoEquipo, Ubicacion, ESTADOS_EQUIPO } from '../../../core/models';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -6,16 +7,13 @@ import { EquipoService } from '../../../core/services/equipo.service';
 import { TipoEquipoService } from '../../../core/services/tipo-equipo.service';
 import { UbicacionService } from '../../../core/services/ubicacion.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { TipoEquipo, Ubicacion } from '../../../core/models/catalogo.models';
-import { ESTADOS_EQUIPO } from '../../../core/models/equipo.models';
 import { Icon } from '../../../shared/icon/icon';
 
 @Component({
   selector: 'app-equipo-form',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink, Icon],
-  templateUrl: './equipo-form.html',
-  styleUrl: './equipo-form.scss'
+  templateUrl: './equipo-form.html'
 })
 export class EquipoFormPage implements OnInit {
   private readonly fb = inject(FormBuilder);

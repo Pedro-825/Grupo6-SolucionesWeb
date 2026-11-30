@@ -1,12 +1,11 @@
 package com.upn.mantenia.Entidad;
 
+import com.upn.mantenia.Entidad.Enums.EstadoEquipo;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
-/**
- * Equipo o activo sujeto a mantenimiento.
- */
+/** Equipo o activo sujeto a mantenimiento. */
 @Entity
 @Table(name = "equipo")
 public class Equipo {
@@ -49,91 +48,25 @@ public class Equipo {
     @JoinColumn(name = "id_ubicacion", nullable = false)
     private Ubicacion ubicacion;
 
-    public Integer getIdEquipo() {
-        return idEquipo;
-    }
-
-    public void setIdEquipo(Integer idEquipo) {
-        this.idEquipo = idEquipo;
-    }
-
-    public String getCodigo() {
-        return codigo;
-    }
-
-    public void setCodigo(String codigo) {
-        this.codigo = codigo;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getMarca() {
-        return marca;
-    }
-
-    public void setMarca(String marca) {
-        this.marca = marca;
-    }
-
-    public String getModelo() {
-        return modelo;
-    }
-
-    public void setModelo(String modelo) {
-        this.modelo = modelo;
-    }
-
-    public String getSerie() {
-        return serie;
-    }
-
-    public void setSerie(String serie) {
-        this.serie = serie;
-    }
-
-    public LocalDate getFechaAdquisicion() {
-        return fechaAdquisicion;
-    }
-
-    public void setFechaAdquisicion(LocalDate fechaAdquisicion) {
-        this.fechaAdquisicion = fechaAdquisicion;
-    }
-
-    public LocalDate getFechaUltimoMantenimiento() {
-        return fechaUltimoMantenimiento;
-    }
-
-    public void setFechaUltimoMantenimiento(LocalDate fechaUltimoMantenimiento) {
-        this.fechaUltimoMantenimiento = fechaUltimoMantenimiento;
-    }
-
-    public EstadoEquipo getEstado() {
-        return estado;
-    }
-
-    public void setEstado(EstadoEquipo estado) {
-        this.estado = estado;
-    }
-
-    public TipoEquipo getTipoEquipo() {
-        return tipoEquipo;
-    }
-
-    public void setTipoEquipo(TipoEquipo tipoEquipo) {
-        this.tipoEquipo = tipoEquipo;
-    }
-
-    public Ubicacion getUbicacion() {
-        return ubicacion;
-    }
-
-    public void setUbicacion(Ubicacion ubicacion) {
-        this.ubicacion = ubicacion;
-    }
+    public Integer getIdEquipo() { return idEquipo; }
+    public String getCodigo() { return codigo; }
+    public void setCodigo(String codigo) { this.codigo = codigo; }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public String getMarca() { return marca; }
+    public void setMarca(String marca) { this.marca = marca; }
+    public String getModelo() { return modelo; }
+    public void setModelo(String modelo) { this.modelo = modelo; }
+    public String getSerie() { return serie; }
+    public void setSerie(String serie) { this.serie = serie; }
+    public LocalDate getFechaAdquisicion() { return fechaAdquisicion; }
+    public void setFechaAdquisicion(LocalDate fecha) { this.fechaAdquisicion = fecha; }
+    public LocalDate getFechaUltimoMantenimiento() { return fechaUltimoMantenimiento; }
+    public void setFechaUltimoMantenimiento(LocalDate fecha) { this.fechaUltimoMantenimiento = fecha; }
+    public EstadoEquipo getEstado() { return estado; }
+    public void setEstado(EstadoEquipo estado) { this.estado = estado; }
+    public TipoEquipo getTipoEquipo() { return tipoEquipo; }
+    public void setTipoEquipo(TipoEquipo tipoEquipo) { this.tipoEquipo = tipoEquipo; }
+    public Ubicacion getUbicacion() { return ubicacion; }
+    public void setUbicacion(Ubicacion ubicacion) { this.ubicacion = ubicacion; }
 }

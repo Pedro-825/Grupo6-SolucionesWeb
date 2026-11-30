@@ -53,7 +53,11 @@
   }
 }
 @media (max-width: 640px) {
-  .chip-nombre {
+  .chip-nombre,
+  .btn-salir-texto {
     display: none;
+  }
+  .btn-salir {
+    padding: 0 12px;
   }
 }

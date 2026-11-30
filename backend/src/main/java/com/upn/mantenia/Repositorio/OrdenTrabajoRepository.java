@@ -1,6 +1,6 @@
 package com.upn.mantenia.Repositorio;
 
-import com.upn.mantenia.Entidad.EstadoOrden;
+import com.upn.mantenia.Entidad.Enums.EstadoOrden;
 import com.upn.mantenia.Entidad.OrdenTrabajo;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,9 +15,7 @@ import java.util.Optional;
 
 public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Integer> {
 
-    /**
-     * Busqueda de ordenes con filtros opcionales y relaciones cargadas.
-     */
+    /** Busqueda con filtros opcionales. Tambien sirve para "ordenes de un tecnico". */
     @EntityGraph(attributePaths = {"equipo", "tecnico"})
     @Query("""
             SELECT o FROM OrdenTrabajo o
@@ -32,37 +30,41 @@ public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Inte
                               @Param("idTecnico") Integer idTecnico,
                               @Param("texto") String texto);
 
-    /** Ordenes de un tecnico concreto. */
+    /** Una orden con su equipo y tecnico ya cargados. */
     @EntityGraph(attributePaths = {"equipo", "tecnico"})
-    @Query("SELECT o FROM OrdenTrabajo o WHERE o.tecnico.idUsuario = :idTecnico ORDER BY o.fechaCreacion DESC")
-    List<OrdenTrabajo> porTecnico(@Param("idTecnico") Integer idTecnico);
+    Optional<OrdenTrabajo> findByIdOrdenTrabajo(Integer idOrdenTrabajo);
 
+    /** Historial de ordenes de un equipo. */
     @EntityGraph(attributePaths = {"equipo", "tecnico"})
-    @Query("SELECT o FROM OrdenTrabajo o WHERE o.idOrdenTrabajo = :id")
-    Optional<OrdenTrabajo> findConRelaciones(@Param("id") Integer id);
+    List<OrdenTrabajo> findByEquipoIdEquipoOrderByFechaCreacionDesc(Integer idEquipo);
 
-    /** Ordenes de un equipo concreto (historial). */
-    @EntityGraph(attributePaths = {"equipo", "tecnico"})
-    @Query("SELECT o FROM OrdenTrabajo o WHERE o.equipo.idEquipo = :idEquipo ORDER BY o.fechaCreacion DESC")
-    List<OrdenTrabajo> porEquipo(@Param("idEquipo") Integer idEquipo);
-
-    long countByEstadoIn(List<EstadoOrden> estados);
+    long countByEstado(EstadoOrden estado);
 
     long countByEquipoIdEquipo(Integer idEquipo);
 
-    /** Conteo de ordenes por estado para el dashboard. */
-    @Query("SELECT o.estado, COUNT(o) FROM OrdenTrabajo o GROUP BY o.estado")
-    List<Object[]> contarPorEstado();
+    /** Ordenes abiertas cuya fecha programada ya paso. */
+    @Query("SELECT COUNT(o) FROM OrdenTrabajo o WHERE o.estado <> :cerrada AND o.fechaProgramada < :hoy")
+    long contarVencidas(@Param("cerrada") EstadoOrden cerrada, @Param("hoy") LocalDate hoy);
 
-    /** Ordenes vencidas: abiertas con fecha programada anterior a hoy. */
-    @Query("SELECT COUNT(o) FROM OrdenTrabajo o WHERE o.estado IN :estados AND o.fechaProgramada < :hoy")
-    long contarVencidas(@Param("estados") List<EstadoOrden> estados, @Param("hoy") LocalDate hoy);
+    /** Las 5 ordenes abiertas mas atrasadas. */
+    @EntityGraph(attributePaths = {"equipo", "tecnico"})
+    List<OrdenTrabajo> findTop5ByEstadoNotAndFechaProgramadaBeforeOrderByFechaProgramadaAsc(EstadoOrden cerrada, LocalDate hoy);
 
-    /** Suma de costos de ordenes cerradas en un rango de fechas. */
-    @Query("SELECT COALESCE(SUM(o.costo), 0) FROM OrdenTrabajo o WHERE o.estado = :estado AND o.fechaCierre BETWEEN :desde AND :hasta")
-    BigDecimal sumarCostoEntre(@Param("estado") EstadoOrden estado,
-                               @Param("desde") LocalDateTime desde,
-                               @Param("hasta") LocalDateTime hasta);
-
+    @EntityGraph(attributePaths = {"equipo", "tecnico"})
     List<OrdenTrabajo> findTop5ByOrderByFechaCreacionDesc();
+
+    /** Suma de costos de las ordenes cerradas desde una fecha. */
+    @Query("""
+            SELECT COALESCE(SUM(o.costo), 0) FROM OrdenTrabajo o
+            WHERE o.estado = :cerrada AND o.fechaCierre >= :desde
+            """)
+    BigDecimal sumarCostos(@Param("cerrada") EstadoOrden cerrada, @Param("desde") LocalDateTime desde);
+
+    /** Filas [idTecnico, cantidad de ordenes abiertas]. */
+    @Query("""
+            SELECT o.tecnico.idUsuario, COUNT(o) FROM OrdenTrabajo o
+            WHERE o.tecnico IS NOT NULL AND o.estado <> :cerrada
+            GROUP BY o.tecnico.idUsuario
+            """)
+    List<Object[]> contarAbiertasPorTecnico(@Param("cerrada") EstadoOrden cerrada);
 }

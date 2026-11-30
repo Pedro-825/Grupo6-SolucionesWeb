@@ -17,7 +17,7 @@
     <div class="tabla-contenedor">
       <table class="tabla">
         <thead>
-          <tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>
+          <tr><th>Código</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Órdenes abiertas</th><th>Estado</th><th>Acciones</th></tr>
         </thead>
         <tbody>
           @for (u of usuarios(); track u.idUsuario) {
@@ -26,6 +26,7 @@
               <td>{{ u.nombre }}</td>
               <td class="texto-suave">{{ u.correo }}</td>
               <td><app-badge-estado [estado]="u.rol"></app-badge-estado></td>
+              <td>{{ u.rol === 'TECNICO' ? u.ordenesAbiertas : '—' }}</td>
               <td><app-badge-estado [estado]="u.estado"></app-badge-estado></td>
               <td>
                 <div class="fila">

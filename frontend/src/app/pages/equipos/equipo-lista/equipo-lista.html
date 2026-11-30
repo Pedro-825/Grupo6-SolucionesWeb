@@ -28,7 +28,7 @@
       <option [value]="t.idTipoEquipo">{{ t.nombre }}</option>
     }
   </select>
-  <button class="btn btn-secundario" (click)="limpiar()">Limpiar</button>
+  <button class="btn btn-secundario" (click)="limpiar()"><app-icon name="limpiar" [tamanio]="16"></app-icon> Limpiar</button>
 </div>
 
 <div class="card">
@@ -45,6 +45,7 @@
             <th>Nombre</th>
             <th>Tipo</th>
             <th>Ubicación</th>
+            <th>Últ. mantenimiento</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -56,6 +57,7 @@
               <td>{{ eq.nombre }}</td>
               <td class="texto-suave">{{ eq.tipoEquipo }}</td>
               <td class="texto-suave">{{ eq.ubicacion }}</td>
+              <td class="texto-suave">{{ (eq.fechaUltimoMantenimiento | date:'dd/MM/yyyy') || '—' }}</td>
               <td><app-badge-estado [estado]="eq.estado"></app-badge-estado></td>
               <td>
                 <div class="fila">

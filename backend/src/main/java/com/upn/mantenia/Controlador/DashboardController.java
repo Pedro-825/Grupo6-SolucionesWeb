@@ -1,6 +1,6 @@
 package com.upn.mantenia.Controlador;
 
-import com.upn.mantenia.DTO.DashboardResumenDTO;
+import com.upn.mantenia.DTO.DashboardDto;
 import com.upn.mantenia.Servicio.DashboardService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,7 +17,7 @@ public class DashboardController {
     }
 
     @GetMapping("/resumen")
-    public DashboardResumenDTO resumen() {
+    public DashboardDto.Resumen resumen() {
         return dashboardService.resumen();
     }
 }

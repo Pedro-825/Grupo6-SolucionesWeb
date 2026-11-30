@@ -34,10 +34,7 @@ export class LoginPage {
     this.cargando = true;
     this.errorMensaje = '';
 
-    this.auth.login({
-      correo: this.form.value.correo ?? '',
-      password: this.form.value.password ?? ''
-    }).subscribe({
+    this.auth.login(this.form.value.correo ?? '', this.form.value.password ?? '').subscribe({
       next: () => {
         const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/dashboard';
         this.router.navigateByUrl(returnUrl);

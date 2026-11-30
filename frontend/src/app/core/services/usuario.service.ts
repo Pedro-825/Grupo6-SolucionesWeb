@@ -1,32 +1,17 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { API_URL } from '../api.config';
-import { Usuario } from '../models/usuario.models';
+import { Usuario } from '../models';
+import { CrudService } from './crud.service';
 
 @Injectable({ providedIn: 'root' })
-export class UsuarioService {
-  private http = inject(HttpClient);
-  private base = `${API_URL}/usuarios`;
-
-  listar(): Observable<Usuario[]> {
-    return this.http.get<Usuario[]>(this.base);
+export class UsuarioService extends CrudService<Usuario> {
+  constructor() {
+    super('usuarios');
   }
 
+  /** Técnicos activos (para asignar órdenes). */
   tecnicosActivos(): Observable<Usuario[]> {
     return this.http.get<Usuario[]>(`${this.base}/tecnicos`);
-  }
-
-  obtener(id: number): Observable<Usuario> {
-    return this.http.get<Usuario>(`${this.base}/${id}`);
-  }
-
-  crear(body: any): Observable<Usuario> {
-    return this.http.post<Usuario>(this.base, body);
-  }
-
-  actualizar(id: number, body: any): Observable<Usuario> {
-    return this.http.put<Usuario>(`${this.base}/${id}`, body);
   }
 
   cambiarEstado(id: number, estado: string): Observable<Usuario> {

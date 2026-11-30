@@ -1,16 +1,20 @@
 @if (abierto) {
   <div class="overlay" (click)="cancelar.emit()">
-    <div class="dialogo" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <div class="dialogo dialogo-confirmar" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
       <div class="dialogo-icono" [class.peligroso]="peligroso">
         <app-icon [name]="peligroso ? 'alert' : 'check'" [tamanio]="22"></app-icon>
       </div>
       <h3 class="dialogo-titulo">{{ titulo }}</h3>
       <p class="dialogo-mensaje">{{ mensaje }}</p>
       <div class="dialogo-acciones">
-        <button class="btn btn-secundario" (click)="cancelar.emit()" [disabled]="cargando">Cancelar</button>
+        <button class="btn btn-secundario" (click)="cancelar.emit()" [disabled]="cargando">
+          <app-icon name="close" [tamanio]="16"></app-icon> Cancelar
+        </button>
         <button class="btn" [class.btn-peligro]="peligroso" [class.btn-primario]="!peligroso"
                 (click)="confirmar.emit()" [disabled]="cargando">
-          @if (cargando) { <span class="spinner"></span> }
+          @if (cargando) { <span class="spinner"></span> } @else {
+            <app-icon [name]="peligroso ? 'trash' : 'check'" [tamanio]="16"></app-icon>
+          }
           {{ textoConfirmar }}
         </button>
       </div>

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { Icon } from '../../shared/icon/icon';
 
@@ -21,10 +21,9 @@ export class Sidebar {
   @Input() abierto = false;
   @Output() cerrar = new EventEmitter<void>();
 
-  private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
+  protected readonly auth = inject(AuthService);
 
-  items: ItemMenu[] = [
+  private readonly items: ItemMenu[] = [
     { ruta: '/dashboard', etiqueta: 'Dashboard', icono: 'dashboard' },
     { ruta: '/equipos', etiqueta: 'Equipos', icono: 'equipos' },
     { ruta: '/ordenes', etiqueta: 'Órdenes', icono: 'ordenes' },
@@ -34,25 +33,8 @@ export class Sidebar {
     { ruta: '/ajustes', etiqueta: 'Ajustes', icono: 'ajustes' }
   ];
 
+  /** El menú "Usuarios" solo lo ve el administrador. */
   get itemsVisibles(): ItemMenu[] {
     return this.items.filter(i => !i.soloAdmin || this.auth.esAdmin());
-  }
-
-  get nombre(): string {
-    return this.auth.usuarioActual()?.nombre ?? '';
-  }
-
-  get rol(): string {
-    return this.auth.usuarioActual()?.rol ?? '';
-  }
-
-  protected navegar(item: ItemMenu): void {
-    this.router.navigate([item.ruta]);
-    this.cerrar.emit();
-  }
-
-  protected cerrarSesion(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
   }
 }

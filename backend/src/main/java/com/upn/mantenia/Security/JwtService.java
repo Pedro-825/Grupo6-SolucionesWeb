@@ -9,13 +9,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
-/**
- * Crea y valida tokens JWT. La clave se lee de application.properties.
- */
+/** Crea y lee los tokens JWT. La clave y la duracion salen de application.properties. */
 @Service
 public class JwtService {
 
@@ -29,37 +25,20 @@ public class JwtService {
         return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
     }
 
-    public String generateToken(Usuario usuario) {
-        Instant ahora = Instant.now();
+    /** El token guarda el correo (subject) y el rol del usuario. */
+    public String generarToken(Usuario usuario) {
+        Date ahora = new Date();
         return Jwts.builder()
                 .subject(usuario.getCorreo())
-                .claim("idUsuario", usuario.getIdUsuario())
-                .claim("nombre", usuario.getNombre())
                 .claim("rol", usuario.getRol().name())
-                .issuedAt(Date.from(ahora))
-                .expiration(Date.from(ahora.plus(expirationMinutes, ChronoUnit.MINUTES)))
+                .issuedAt(ahora)
+                .expiration(new Date(ahora.getTime() + expirationMinutes * 60_000))
                 .signWith(key())
                 .compact();
     }
 
-    public boolean isTokenValid(String token) {
-        try {
-            extractAllClaims(token);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    public Claims extractAllClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(key())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-    }
-
-    public long expirationMinutes() {
-        return expirationMinutes;
+    /** Devuelve el contenido del token. Lanza JwtException si esta alterado o vencido. */
+    public Claims leer(String token) {
+        return Jwts.parser().verifyWith(key()).build().parseSignedClaims(token).getPayload();
     }
 }

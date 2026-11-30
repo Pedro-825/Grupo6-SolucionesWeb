@@ -7,12 +7,17 @@
 
   <div class="espaciador"></div>
 
-  <button class="btn-icono" (click)="alternarTema()" [attr.aria-label]="oscuro ? 'Tema claro' : 'Tema oscuro'">
-    <app-icon [name]="oscuro ? 'sol' : 'luna'" [tamanio]="18"></app-icon>
+  <button class="btn-icono" (click)="theme.alternar()" [attr.aria-label]="theme.oscuro() ? 'Tema claro' : 'Tema oscuro'">
+    <app-icon [name]="theme.oscuro() ? 'sol' : 'luna'" [tamanio]="18"></app-icon>
   </button>
 
   <div class="chip-usuario">
-    <span class="chip-avatar">{{ (auth.usuarioActual()?.nombre ?? '').charAt(0) }}</span>
+    <span class="chip-avatar">{{ auth.usuarioActual()?.nombre?.charAt(0) }}</span>
     <span class="chip-nombre">{{ auth.usuarioActual()?.nombre }}</span>
   </div>
+
+  <button class="btn btn-secundario btn-salir" (click)="auth.logout()">
+    <app-icon name="logout" [tamanio]="16"></app-icon>
+    <span class="btn-salir-texto">Cerrar sesión</span>
+  </button>
 </header>

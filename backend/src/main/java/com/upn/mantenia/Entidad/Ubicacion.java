@@ -2,9 +2,7 @@ package com.upn.mantenia.Entidad;
 
 import jakarta.persistence.*;
 
-/**
- * Ubicacion fisica donde se encuentra un equipo (sede, piso, ambiente).
- */
+/** Lugar fisico donde esta un equipo (sede, piso, ambiente). */
 @Entity
 @Table(name = "ubicacion")
 public class Ubicacion {
@@ -29,51 +27,15 @@ public class Ubicacion {
     @Column(name = "activo", nullable = false)
     private Boolean activo = true;
 
-    public Integer getIdUbicacion() {
-        return idUbicacion;
-    }
-
-    public void setIdUbicacion(Integer idUbicacion) {
-        this.idUbicacion = idUbicacion;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getSede() {
-        return sede;
-    }
-
-    public void setSede(String sede) {
-        this.sede = sede;
-    }
-
-    public String getPiso() {
-        return piso;
-    }
-
-    public void setPiso(String piso) {
-        this.piso = piso;
-    }
-
-    public String getReferencia() {
-        return referencia;
-    }
-
-    public void setReferencia(String referencia) {
-        this.referencia = referencia;
-    }
-
-    public Boolean getActivo() {
-        return activo;
-    }
-
-    public void setActivo(Boolean activo) {
-        this.activo = activo;
-    }
+    public Integer getIdUbicacion() { return idUbicacion; }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public String getSede() { return sede; }
+    public void setSede(String sede) { this.sede = sede; }
+    public String getPiso() { return piso; }
+    public void setPiso(String piso) { this.piso = piso; }
+    public String getReferencia() { return referencia; }
+    public void setReferencia(String referencia) { this.referencia = referencia; }
+    public Boolean getActivo() { return activo; }
+    public void setActivo(Boolean activo) { this.activo = activo; }
 }

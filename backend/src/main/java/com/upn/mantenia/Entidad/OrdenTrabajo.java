@@ -1,14 +1,15 @@
 package com.upn.mantenia.Entidad;
 
+import com.upn.mantenia.Entidad.Enums.EstadoOrden;
+import com.upn.mantenia.Entidad.Enums.Prioridad;
+import com.upn.mantenia.Entidad.Enums.TipoOrden;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * Orden de trabajo de mantenimiento (preventivo o correctivo).
- */
+/** Orden de trabajo de mantenimiento (preventivo o correctivo) sobre un equipo. */
 @Entity
 @Table(name = "orden_trabajo")
 public class OrdenTrabajo {
@@ -66,135 +67,38 @@ public class OrdenTrabajo {
     private Usuario tecnico;
 
     @PrePersist
-    void prePersist() {
+    void alCrear() {
         if (fechaCreacion == null) {
             fechaCreacion = LocalDateTime.now();
         }
-        if (estado == null) {
-            estado = EstadoOrden.PENDIENTE;
-        }
-        if (costo == null) {
-            costo = BigDecimal.ZERO;
-        }
     }
 
-    public Integer getIdOrdenTrabajo() {
-        return idOrdenTrabajo;
-    }
-
-    public void setIdOrdenTrabajo(Integer idOrdenTrabajo) {
-        this.idOrdenTrabajo = idOrdenTrabajo;
-    }
-
-    public String getCodigo() {
-        return codigo;
-    }
-
-    public void setCodigo(String codigo) {
-        this.codigo = codigo;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
-    public TipoOrden getTipo() {
-        return tipo;
-    }
-
-    public void setTipo(TipoOrden tipo) {
-        this.tipo = tipo;
-    }
-
-    public EstadoOrden getEstado() {
-        return estado;
-    }
-
-    public void setEstado(EstadoOrden estado) {
-        this.estado = estado;
-    }
-
-    public Prioridad getPrioridad() {
-        return prioridad;
-    }
-
-    public void setPrioridad(Prioridad prioridad) {
-        this.prioridad = prioridad;
-    }
-
-    public LocalDateTime getFechaCreacion() {
-        return fechaCreacion;
-    }
-
-    public void setFechaCreacion(LocalDateTime fechaCreacion) {
-        this.fechaCreacion = fechaCreacion;
-    }
-
-    public LocalDate getFechaProgramada() {
-        return fechaProgramada;
-    }
-
-    public void setFechaProgramada(LocalDate fechaProgramada) {
-        this.fechaProgramada = fechaProgramada;
-    }
-
-    public LocalDateTime getFechaCierre() {
-        return fechaCierre;
-    }
-
-    public void setFechaCierre(LocalDateTime fechaCierre) {
-        this.fechaCierre = fechaCierre;
-    }
-
-    public String getDiagnostico() {
-        return diagnostico;
-    }
-
-    public void setDiagnostico(String diagnostico) {
-        this.diagnostico = diagnostico;
-    }
-
-    public String getSolucion() {
-        return solucion;
-    }
-
-    public void setSolucion(String solucion) {
-        this.solucion = solucion;
-    }
-
-    public BigDecimal getCosto() {
-        return costo;
-    }
-
-    public void setCosto(BigDecimal costo) {
-        this.costo = costo;
-    }
-
-    public String getObservacion() {
-        return observacion;
-    }
-
-    public void setObservacion(String observacion) {
-        this.observacion = observacion;
-    }
-
-    public Equipo getEquipo() {
-        return equipo;
-    }
-
-    public void setEquipo(Equipo equipo) {
-        this.equipo = equipo;
-    }
-
-    public Usuario getTecnico() {
-        return tecnico;
-    }
-
-    public void setTecnico(Usuario tecnico) {
-        this.tecnico = tecnico;
-    }
+    public Integer getIdOrdenTrabajo() { return idOrdenTrabajo; }
+    public String getCodigo() { return codigo; }
+    public void setCodigo(String codigo) { this.codigo = codigo; }
+    public String getDescripcion() { return descripcion; }
+    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+    public TipoOrden getTipo() { return tipo; }
+    public void setTipo(TipoOrden tipo) { this.tipo = tipo; }
+    public EstadoOrden getEstado() { return estado; }
+    public void setEstado(EstadoOrden estado) { this.estado = estado; }
+    public Prioridad getPrioridad() { return prioridad; }
+    public void setPrioridad(Prioridad prioridad) { this.prioridad = prioridad; }
+    public LocalDateTime getFechaCreacion() { return fechaCreacion; }
+    public LocalDate getFechaProgramada() { return fechaProgramada; }
+    public void setFechaProgramada(LocalDate fecha) { this.fechaProgramada = fecha; }
+    public LocalDateTime getFechaCierre() { return fechaCierre; }
+    public void setFechaCierre(LocalDateTime fecha) { this.fechaCierre = fecha; }
+    public String getDiagnostico() { return diagnostico; }
+    public void setDiagnostico(String diagnostico) { this.diagnostico = diagnostico; }
+    public String getSolucion() { return solucion; }
+    public void setSolucion(String solucion) { this.solucion = solucion; }
+    public BigDecimal getCosto() { return costo; }
+    public void setCosto(BigDecimal costo) { this.costo = costo; }
+    public String getObservacion() { return observacion; }
+    public void setObservacion(String observacion) { this.observacion = observacion; }
+    public Equipo getEquipo() { return equipo; }
+    public void setEquipo(Equipo equipo) { this.equipo = equipo; }
+    public Usuario getTecnico() { return tecnico; }
+    public void setTecnico(Usuario tecnico) { this.tecnico = tecnico; }
 }

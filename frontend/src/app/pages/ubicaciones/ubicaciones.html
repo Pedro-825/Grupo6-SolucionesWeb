@@ -1,7 +1,7 @@
 <div class="pagina-cabecera">
   <div>
     <h1>Ubicaciones</h1>
-    <p class="subtitulo">Sedes y ambientes donde se encuentran los equipos</p>
+    <p class="subtitulo">Sedes y ambientes donde se encuentran los equipos (datos de la BD)</p>
   </div>
   @if (auth.esAdmin()) {
     <button class="btn btn-primario" (click)="abrirNuevo()">
@@ -19,7 +19,7 @@
     <div class="tabla-contenedor">
       <table class="tabla">
         <thead>
-          <tr><th>Nombre</th><th>Sede</th><th>Piso</th><th>Referencia</th><th>Estado</th><th>Acciones</th></tr>
+          <tr><th>Nombre</th><th>Sede</th><th>Piso</th><th>Referencia</th><th>Equipos</th><th>Estado</th><th>Acciones</th></tr>
         </thead>
         <tbody>
           @for (u of ubicaciones(); track u.idUbicacion) {
@@ -28,6 +28,7 @@
               <td>{{ u.sede }}</td>
               <td>{{ u.piso }}</td>
               <td class="texto-suave">{{ u.referencia || '—' }}</td>
+              <td>{{ u.totalEquipos }}</td>
               <td><app-badge-estado [estado]="u.activo ? 'ACTIVO' : 'INACTIVO'"></app-badge-estado></td>
               <td>
                 @if (auth.esAdmin()) {
@@ -52,45 +53,35 @@
   }
 </div>
 
-@if (dialogForm) {
-  <div class="overlay" (click)="dialogForm = false">
-    <div class="dialogo" (click)="$event.stopPropagation()">
-      <div class="dialogo-cabecera">
-        <h3>{{ editando ? 'Editar ubicación' : 'Nueva ubicación' }}</h3>
-        <button class="btn-icono" (click)="dialogForm = false" aria-label="Cerrar">
-          <app-icon name="close" [tamanio]="16"></app-icon>
-        </button>
-      </div>
-      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
-        <div class="form-grupo">
-          <label for="nombre">Nombre *</label>
-          <input id="nombre" class="campo" formControlName="nombre" placeholder="Laboratorio de Cómputo 101">
-        </div>
-        <div class="grid-form">
-          <div class="form-grupo">
-            <label for="sede">Sede *</label>
-            <input id="sede" class="campo" formControlName="sede" placeholder="Monterrico">
-          </div>
-          <div class="form-grupo">
-            <label for="piso">Piso *</label>
-            <input id="piso" class="campo" formControlName="piso" placeholder="1">
-          </div>
-        </div>
-        <div class="form-grupo">
-          <label for="ref">Referencia</label>
-          <input id="ref" class="campo" formControlName="referencia" placeholder="Pabellón A">
-        </div>
-        <div class="dialogo-acciones">
-          <button type="button" class="btn btn-secundario" (click)="dialogForm = false">Cancelar</button>
-          <button type="submit" class="btn btn-primario" [disabled]="guardando()">
-            @if (guardando()) { <span class="spinner"></span> }
-            Guardar
-          </button>
-        </div>
-      </form>
+<app-modal [abierto]="dialogForm" [titulo]="editando ? 'Editar ubicación' : 'Nueva ubicación'" (cerrar)="dialogForm = false">
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="form-grupo">
+      <label for="nombre">Nombre *</label>
+      <input id="nombre" class="campo" formControlName="nombre" placeholder="Laboratorio de Cómputo 101">
     </div>
-  </div>
-}
+    <div class="grid-form">
+      <div class="form-grupo">
+        <label for="sede">Sede *</label>
+        <input id="sede" class="campo" formControlName="sede" placeholder="Monterrico">
+      </div>
+      <div class="form-grupo">
+        <label for="piso">Piso *</label>
+        <input id="piso" class="campo" formControlName="piso" placeholder="1">
+      </div>
+    </div>
+    <div class="form-grupo">
+      <label for="ref">Referencia</label>
+      <input id="ref" class="campo" formControlName="referencia" placeholder="Pabellón A">
+    </div>
+    <div class="dialogo-acciones">
+      <button type="button" class="btn btn-secundario" (click)="dialogForm = false"><app-icon name="close" [tamanio]="16"></app-icon> Cancelar</button>
+      <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+        @if (guardando()) { <span class="spinner"></span> } @else { <app-icon name="save" [tamanio]="16"></app-icon> }
+        Guardar
+      </button>
+    </div>
+  </form>
+</app-modal>
 
 <app-confirm-dialog
   [abierto]="dialogEliminar"

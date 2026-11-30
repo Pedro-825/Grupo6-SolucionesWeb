@@ -1,10 +1,10 @@
 package com.upn.mantenia.Entidad;
 
+import com.upn.mantenia.Entidad.Enums.EstadoUsuario;
+import com.upn.mantenia.Entidad.Enums.Rol;
 import jakarta.persistence.*;
 
-/**
- * Usuario del sistema (administrador o tecnico). El campo de login es "correo".
- */
+/** Usuario del sistema (ADMIN o TECNICO). Inicia sesion con su correo. */
 @Entity
 @Table(name = "usuario")
 public class Usuario {
@@ -34,59 +34,17 @@ public class Usuario {
     @Column(name = "estado", nullable = false, length = 15)
     private EstadoUsuario estado = EstadoUsuario.ACTIVO;
 
-    public Integer getIdUsuario() {
-        return idUsuario;
-    }
-
-    public void setIdUsuario(Integer idUsuario) {
-        this.idUsuario = idUsuario;
-    }
-
-    public String getCodigoUpn() {
-        return codigoUpn;
-    }
-
-    public void setCodigoUpn(String codigoUpn) {
-        this.codigoUpn = codigoUpn;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getCorreo() {
-        return correo;
-    }
-
-    public void setCorreo(String correo) {
-        this.correo = correo;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public Rol getRol() {
-        return rol;
-    }
-
-    public void setRol(Rol rol) {
-        this.rol = rol;
-    }
-
-    public EstadoUsuario getEstado() {
-        return estado;
-    }
-
-    public void setEstado(EstadoUsuario estado) {
-        this.estado = estado;
-    }
+    public Integer getIdUsuario() { return idUsuario; }
+    public String getCodigoUpn() { return codigoUpn; }
+    public void setCodigoUpn(String codigoUpn) { this.codigoUpn = codigoUpn; }
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public String getCorreo() { return correo; }
+    public void setCorreo(String correo) { this.correo = correo; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+    public Rol getRol() { return rol; }
+    public void setRol(Rol rol) { this.rol = rol; }
+    public EstadoUsuario getEstado() { return estado; }
+    public void setEstado(EstadoUsuario estado) { this.estado = estado; }
 }

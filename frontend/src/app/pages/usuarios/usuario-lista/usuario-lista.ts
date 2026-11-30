@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { UsuarioService } from '../../../core/services/usuario.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { Usuario } from '../../../core/models/usuario.models';
+import { Usuario } from '../../../core/models';
 import { BadgeEstado } from '../../../shared/components/badge-estado/badge-estado';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { Icon } from '../../../shared/icon/icon';
@@ -13,8 +13,7 @@ import { Icon } from '../../../shared/icon/icon';
   selector: 'app-usuario-lista',
   standalone: true,
   imports: [CommonModule, RouterLink, BadgeEstado, EmptyState, Icon],
-  templateUrl: './usuario-lista.html',
-  styleUrl: './usuario-lista.scss'
+  templateUrl: './usuario-lista.html'
 })
 export class UsuarioListaPage implements OnInit {
   private readonly usuarioService = inject(UsuarioService);

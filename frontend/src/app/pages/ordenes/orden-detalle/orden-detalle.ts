@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { OrdenService } from '../../../core/services/orden.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { OrdenTrabajo, CerrarOrdenRequest } from '../../../core/models/orden.models';
+import { OrdenTrabajo, CerrarOrdenRequest } from '../../../core/models';
 import { BadgeEstado } from '../../../shared/components/badge-estado/badge-estado';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { CerrarOrdenDialog } from '../cerrar-orden-dialog/cerrar-orden-dialog';

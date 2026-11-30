@@ -1,10 +1,9 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { Equipo, OrdenTrabajo } from '../../../core/models';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { EquipoService } from '../../../core/services/equipo.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { Equipo } from '../../../core/models/equipo.models';
-import { OrdenTrabajo } from '../../../core/models/orden.models';
 import { BadgeEstado } from '../../../shared/components/badge-estado/badge-estado';
 import { Icon } from '../../../shared/icon/icon';
 
@@ -12,8 +11,7 @@ import { Icon } from '../../../shared/icon/icon';
   selector: 'app-equipo-detalle',
   standalone: true,
   imports: [CommonModule, RouterLink, BadgeEstado, Icon],
-  templateUrl: './equipo-detalle.html',
-  styleUrl: './equipo-detalle.scss'
+  templateUrl: './equipo-detalle.html'
 })
 export class EquipoDetallePage implements OnInit {
   private readonly route = inject(ActivatedRoute);

@@ -1,46 +1,50 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { API_URL } from '../api.config';
-import { LoginRequest, LoginResponse, UsuarioSesion } from '../models/auth.models';
+import { LoginResponse, Usuario } from '../models';
 
 const TOKEN_KEY = 'mantenia_token';
 const USUARIO_KEY = 'mantenia_usuario';
 
+/** Maneja la sesión: guarda el token JWT y el usuario en localStorage. */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
+  private router = inject(Router);
 
-  private token = signal<string | null>(this.leerToken());
-  private usuario = signal<UsuarioSesion | null>(this.leerUsuario());
+  private token = signal<string | null>(localStorage.getItem(TOKEN_KEY));
+  private usuario = signal<Usuario | null>(this.leerUsuario());
 
-  readonly tokenValue = this.token.asReadonly();
   readonly usuarioActual = this.usuario.asReadonly();
 
-  login(credenciales: LoginRequest): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${API_URL}/auth/login`, credenciales).pipe(
+  login(correo: string, password: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${API_URL}/auth/login`, { correo, password }).pipe(
       tap(res => {
         localStorage.setItem(TOKEN_KEY, res.token);
-        localStorage.setItem(USUARIO_KEY, JSON.stringify(res.usuario));
+        this.guardarUsuario(res.usuario);
         this.token.set(res.token);
-        this.usuario.set(res.usuario);
       })
     );
   }
 
+  /** Vuelve a leer los datos del usuario desde la BD (GET /auth/me). */
+  refrescarUsuario(): Observable<Usuario> {
+    return this.http.get<Usuario>(`${API_URL}/auth/me`).pipe(tap(u => this.guardarUsuario(u)));
+  }
+
+  /** Cierra la sesión: borra el token y vuelve al login. */
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USUARIO_KEY);
     this.token.set(null);
     this.usuario.set(null);
+    this.router.navigate(['/login']);
   }
 
   getToken(): string | null {
     return this.token();
-  }
-
-  estaLogueado(): boolean {
-    return this.tieneTokenValido();
   }
 
   esAdmin(): boolean {
@@ -51,38 +55,28 @@ export class AuthService {
     return this.usuario()?.rol === 'TECNICO';
   }
 
+  /** Hay token y todavía no venció (se lee el campo "exp" del JWT). */
   tieneTokenValido(): boolean {
     const t = this.token();
     if (!t) return false;
     try {
-      const payload = this.decodificar(t);
+      const payload = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
       return payload.exp * 1000 > Date.now();
     } catch {
       return false;
     }
   }
 
-  private leerToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+  private guardarUsuario(u: Usuario): void {
+    localStorage.setItem(USUARIO_KEY, JSON.stringify(u));
+    this.usuario.set(u);
   }
 
-  private leerUsuario(): UsuarioSesion | null {
-    const raw = localStorage.getItem(USUARIO_KEY);
+  private leerUsuario(): Usuario | null {
     try {
-      return raw ? JSON.parse(raw) : null;
+      return JSON.parse(localStorage.getItem(USUARIO_KEY) ?? 'null');
     } catch {
       return null;
     }
-  }
-
-  private decodificar(token: string): any {
-    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const json = decodeURIComponent(
-      atob(base64)
-        .split('')
-        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
-    );
-    return JSON.parse(json);
   }
 }

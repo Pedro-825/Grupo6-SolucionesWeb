@@ -11,6 +11,7 @@ import { Icon } from '../../icon/icon';
 export class StatCard {
   @Input() titulo = '';
   @Input() valor: string | number = '';
+  @Input() detalle = '';
   @Input() icono = 'dashboard';
   @Input() color = 'indigo';
 }

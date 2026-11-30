@@ -4,18 +4,18 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TipoEquipoService } from '../../core/services/tipo-equipo.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
-import { TipoEquipo } from '../../core/models/catalogo.models';
+import { TipoEquipo } from '../../core/models';
 import { BadgeEstado } from '../../shared/components/badge-estado/badge-estado';
 import { ConfirmDialog } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyState } from '../../shared/components/empty-state/empty-state';
 import { Icon } from '../../shared/icon/icon';
+import { Modal } from '../../shared/components/modal/modal';
 
 @Component({
   selector: 'app-tipos-equipo',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, BadgeEstado, ConfirmDialog, EmptyState, Icon],
-  templateUrl: './tipos-equipo.html',
-  styleUrl: './tipos-equipo.scss'
+  imports: [CommonModule, ReactiveFormsModule, BadgeEstado, ConfirmDialog, EmptyState, Icon, Modal],
+  templateUrl: './tipos-equipo.html'
 })
 export class TiposEquipoPage implements OnInit {
   private readonly tipoService = inject(TipoEquipoService);

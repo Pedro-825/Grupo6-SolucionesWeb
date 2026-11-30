@@ -1,7 +1,7 @@
 package com.upn.mantenia.Repositorio;
 
-import com.upn.mantenia.Entidad.EstadoUsuario;
-import com.upn.mantenia.Entidad.Rol;
+import com.upn.mantenia.Entidad.Enums.EstadoUsuario;
+import com.upn.mantenia.Entidad.Enums.Rol;
 import com.upn.mantenia.Entidad.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
 

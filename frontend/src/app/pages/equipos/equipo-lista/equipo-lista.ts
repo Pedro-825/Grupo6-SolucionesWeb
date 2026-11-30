@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Equipo, TipoEquipo, ESTADOS_EQUIPO } from '../../../core/models';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Subject, debounceTime } from 'rxjs';
@@ -6,9 +7,6 @@ import { EquipoService } from '../../../core/services/equipo.service';
 import { TipoEquipoService } from '../../../core/services/tipo-equipo.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { Equipo } from '../../../core/models/equipo.models';
-import { TipoEquipo } from '../../../core/models/catalogo.models';
-import { ESTADOS_EQUIPO } from '../../../core/models/equipo.models';
 import { BadgeEstado } from '../../../shared/components/badge-estado/badge-estado';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
@@ -18,8 +16,7 @@ import { Icon } from '../../../shared/icon/icon';
   selector: 'app-equipo-lista',
   standalone: true,
   imports: [CommonModule, RouterLink, BadgeEstado, ConfirmDialog, EmptyState, Icon],
-  templateUrl: './equipo-lista.html',
-  styleUrl: './equipo-lista.scss'
+  templateUrl: './equipo-lista.html'
 })
 export class EquipoListaPage implements OnInit, OnDestroy {
   private readonly equipoService = inject(EquipoService);

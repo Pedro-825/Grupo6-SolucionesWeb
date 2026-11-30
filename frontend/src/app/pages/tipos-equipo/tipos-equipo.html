@@ -1,7 +1,7 @@
 <div class="pagina-cabecera">
   <div>
     <h1>Tipos de equipo</h1>
-    <p class="subtitulo">Categorías de equipos de la institución</p>
+    <p class="subtitulo">Categorías de equipos registradas en la base de datos</p>
   </div>
   @if (auth.esAdmin()) {
     <button class="btn btn-primario" (click)="abrirNuevo()">
@@ -19,13 +19,14 @@
     <div class="tabla-contenedor">
       <table class="tabla">
         <thead>
-          <tr><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr>
+          <tr><th>Nombre</th><th>Descripción</th><th>Equipos</th><th>Estado</th><th>Acciones</th></tr>
         </thead>
         <tbody>
           @for (t of tipos(); track t.idTipoEquipo) {
             <tr>
               <td class="fw-600">{{ t.nombre }}</td>
               <td class="texto-suave">{{ t.descripcion || '—' }}</td>
+              <td>{{ t.totalEquipos }}</td>
               <td><app-badge-estado [estado]="t.activo ? 'ACTIVO' : 'INACTIVO'"></app-badge-estado></td>
               <td>
                 @if (auth.esAdmin()) {
@@ -50,35 +51,25 @@
   }
 </div>
 
-@if (dialogForm) {
-  <div class="overlay" (click)="dialogForm = false">
-    <div class="dialogo" (click)="$event.stopPropagation()">
-      <div class="dialogo-cabecera">
-        <h3>{{ editando ? 'Editar tipo' : 'Nuevo tipo de equipo' }}</h3>
-        <button class="btn-icono" (click)="dialogForm = false" aria-label="Cerrar">
-          <app-icon name="close" [tamanio]="16"></app-icon>
-        </button>
-      </div>
-      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
-        <div class="form-grupo">
-          <label for="nombre">Nombre *</label>
-          <input id="nombre" class="campo" formControlName="nombre" placeholder="Aire acondicionado">
-        </div>
-        <div class="form-grupo">
-          <label for="descripcion">Descripción</label>
-          <textarea id="descripcion" class="campo" formControlName="descripcion" placeholder="Descripción opcional..."></textarea>
-        </div>
-        <div class="dialogo-acciones">
-          <button type="button" class="btn btn-secundario" (click)="dialogForm = false">Cancelar</button>
-          <button type="submit" class="btn btn-primario" [disabled]="guardando()">
-            @if (guardando()) { <span class="spinner"></span> }
-            Guardar
-          </button>
-        </div>
-      </form>
+<app-modal [abierto]="dialogForm" [titulo]="editando ? 'Editar tipo' : 'Nuevo tipo de equipo'" (cerrar)="dialogForm = false">
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="form-grupo">
+      <label for="nombre">Nombre *</label>
+      <input id="nombre" class="campo" formControlName="nombre" placeholder="Aire acondicionado">
     </div>
-  </div>
-}
+    <div class="form-grupo">
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" class="campo" formControlName="descripcion" placeholder="Descripción opcional..."></textarea>
+    </div>
+    <div class="dialogo-acciones">
+      <button type="button" class="btn btn-secundario" (click)="dialogForm = false"><app-icon name="close" [tamanio]="16"></app-icon> Cancelar</button>
+      <button type="submit" class="btn btn-primario" [disabled]="guardando()">
+        @if (guardando()) { <span class="spinner"></span> } @else { <app-icon name="save" [tamanio]="16"></app-icon> }
+        Guardar
+      </button>
+    </div>
+  </form>
+</app-modal>
 
 <app-confirm-dialog
   [abierto]="dialogEliminar"
