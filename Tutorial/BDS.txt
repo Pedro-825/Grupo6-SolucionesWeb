@@ -3,13 +3,7 @@
 --  Curso: Soluciones Web y Aplicaciones Distribuidas (SIST1402A) - UPN
 -- ============================================================================
 -- ----------------------------------------------------------------------------
---  COMO USARLO
---    1. Abre MySQL Workbench y conectate a localhost:3306 con el usuario root.
---    2. Para la version simple: copia y ejecuta SOLO la PARTE 1.
---    3. Para la version compleja: copia y ejecuta SOLO la PARTE 2.
---       (La PARTE 2 borra las tablas de la version simple sin generar error,
---        aunque no existan, y vuelve a crearlas con los datos de prueba.)
---    4. Ejecuta la PARTE 3 para comprobar que todo se inserto.
+--  Abre MySQL Workbench y conectate a localhost:3306 con el usuario root.
 -- ----------------------------------------------------------------------------
 --  CREDENCIALES DE PRUEBA (las dos versiones)
 --    ADMIN       patricia.uceda@mantenia.pe   Admin123*
@@ -17,17 +11,10 @@
 --    TECNICO     luis.mora@mantenia.pe        Tecnico123*
 --    TECNICO     ana.torres@mantenia.pe       Tecnico123*
 --    TECNICO     jorge.salas@mantenia.pe      Tecnico123*
---    (*) En la version compleja, Carlos Ramirez pasa a ser SUPERVISOR.
---    rosa.flores@mantenia.pe esta INACTIVO: sirve para probar el rechazo de login.
 --
 --  NOTA: las contrasenas estan guardadas con BCrypt. No las cambies a texto plano.
 -- ============================================================================
 
-
-
--- ############################################################################
--- PARTE 1: VERSION BASE (SIMPLE)
--- ############################################################################
 
 CREATE DATABASE IF NOT EXISTS bdbmantenia
   CHARACTER SET utf8mb4
@@ -209,4 +196,3 @@ SELECT COUNT(*) AS ordenes FROM orden_trabajo;
 
 
 
-=======================

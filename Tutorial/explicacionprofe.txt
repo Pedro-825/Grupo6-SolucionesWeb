@@ -53,43 +53,7 @@ La version simple es un sistema completo de gestion de equipos y ordenes:
 En resumen: la version simple ya demuestra el flujo principal y sirve para
 explicar el valor del sistema sin abrumar.
 
-
-4. VERSION COMPLEJA (LO QUE SE AGREGA PARA EL PROYECTO FINAL)
---------------------------------------------------------------------------------
-La version compleja mantiene todo lo anterior y agrega la parte que hace que
-MantenIA sea un sistema de mantenimiento "de verdad":
-
-- Planes de mantenimiento preventivo: cada equipo puede tener un plan con una
-  frecuencia (cada 30, 90, 180 o 365 dias). El sistema avisa cuando esta vencido
-  o proximo a vencer y genera la orden de trabajo con un clic.
-- Inventario de repuestos: stock, stock minimo y precio. El sistema alerta los
-  repuestos que estan por agotarse.
-- Cierre de orden con repuestos: al cerrar una orden se eligen los repuestos
-  usados. El sistema descuenta el stock, calcula el costo de repuestos, suma la
-  mano de obra y obtiene el costo total.
-- Cierre seguro (transaccional): si se intenta usar mas stock del disponible,
-  el sistema rechaza el cierre y NO deja nada a medias: no descuenta stock, no
-  cierra la orden y no modifica el equipo. Todo se revierte. Esto evita errores
-  reales de inventario.
-- Paginacion y filtros: las listas de equipos, ordenes, planes y repuestos se
-  cargan por paginas, con busqueda y filtros, para que funcionen igual de bien
-  con 20 o con 2,000 registros.
-- Documentacion de la API con Swagger: cualquier persona puede ver y probar los
-  servicios web desde una pagina, sin conocer el codigo.
-- Servicio externo de feriados: al programar un mantenimiento, el sistema
-  consulta una API publica de feriados del Peru y advierte si la fecha elegida
-  es un dia no laborable. Si la API no responde, el sistema sigue funcionando.
-- Tres roles: Administrador (todo), Supervisor (equipos, planes, repuestos y
-  ordenes) y Tecnico (solo sus ordenes). Los permisos se validan en el servidor
-  y tambien se reflejan en la interfaz.
-- Dashboard avanzado: costo de mantenimiento por mes, equipos con mas fallas,
-  ordenes por estado, repuestos bajo minimo y planes por vencer.
-- Preparacion para despliegue en un servidor Tomcat, con opcion de HTTPS
-  (certificado SSL) para la demostracion.
-
-
-
-5. RELACION CON EL ODS 9 (INDUSTRIA, INNOVACION E INFRAESTRUCTURA)
+4. RELACION CON EL ODS 9 (INDUSTRIA, INNOVACION E INFRAESTRUCTURA)
 --------------------------------------------------------------------------------
 El ODS 9 no esta puesto "a la fuerza": es el centro del proyecto.
 
