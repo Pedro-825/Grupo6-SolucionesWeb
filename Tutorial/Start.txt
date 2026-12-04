@@ -1,0 +1,30 @@
+COMO EJECUTARLO
+--------------------------------------------------------------------------------
+  Requisitos: Java 21, Maven (o ./mvnw), Node 20+ y MySQL 8 con Workbench.
+
+  1) Base de datos
+     MySQL Workbench -> abrir BDS.txt -> ejecutar la PARTE 1.
+     (Es obligatorio: crea la BD "bdbmantenia", las tablas y los datos.)
+  2) Backend
+     En backend/src/main/resources/application.properties revisar
+     spring.datasource.password (por defecto 123456789).
+        cd backend
+        ./mvnw spring-boot:run          -> http://localhost:8080
+  3) Frontend
+        cd frontend
+        npm install                     (solo la primera vez)
+        npm start                       -> http://localhost:4200
+
+  Cuentas de prueba:
+     ADMIN    patricia.uceda@mantenia.pe   Admin123*
+     ADMIN    carlos.ramirez@mantenia.pe   Super123*
+     TECNICO  luis.mora@mantenia.pe        Tecnico123*
+     TECNICO  ana.torres@mantenia.pe       Tecnico123*
+     TECNICO  jorge.salas@mantenia.pe      Tecnico123*
+     INACTIVO rosa.flores@mantenia.pe      (sirve para probar el rechazo de login)
+
+  Problemas frecuentes:
+   - "No se pudo conectar con el servidor": el backend esta apagado.
+   - Error de conexion en el backend: revisar que MySQL este encendido, que la
+     BD exista (ejecutar BDS.txt) y la contrasena en application.properties.
+

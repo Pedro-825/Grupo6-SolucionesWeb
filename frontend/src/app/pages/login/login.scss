@@ -91,17 +91,6 @@
   margin-bottom: 16px;
 }
 
-.credenciales {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--color-borde);
-  font-size: 12.5px;
-  color: var(--color-texto-suave);
-}
-.credenciales p {
-  margin: 2px 0;
-}
-
 @media (max-width: 900px) {
   .login-marca {
     display: none;
